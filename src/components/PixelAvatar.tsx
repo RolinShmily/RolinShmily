@@ -162,7 +162,7 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = React.memo(({ ink, onSide
       sketch.onerror = () => {
         console.warn("Back sketch failed to load; keeping the paper plate.");
       };
-      sketch.src = "assets/avatars/avatar-back-sketch.webp";
+      sketch.src = "/assets/avatars/avatar-back-sketch.webp";
 
       return tex;
     }
@@ -274,7 +274,7 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = React.memo(({ ink, onSide
 
     // 2) Front face: avatar image
     const frontTexture = new THREE.TextureLoader().load(
-      "assets/avatars/avatar-card.webp",
+      "/assets/avatars/avatar-card.webp",
       (tex) => {
         tex.colorSpace = THREE.SRGBColorSpace;
         tex.anisotropy = 4;
@@ -436,8 +436,14 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = React.memo(({ ink, onSide
        5. Pose & Ink Palette
        ------------------------------------------------------------ */
     const idleRot = { x: -0.22, y: 0.45, z: 0.03 };
-    const targetRot: Rot = { ...idleRot };
-    const curRot: Rot = { ...idleRot };
+    const initialSide: CardSide = inkRef.current ? "back" : "front";
+    const initialRot: Rot = {
+      x: idleRot.x,
+      y: idleRot.y + (initialSide === "back" ? Math.PI : 0),
+      z: idleRot.z,
+    };
+    const targetRot: Rot = { ...initialRot };
+    const curRot: Rot = { ...initialRot };
 
     const rimDark = new THREE.Color(0x14111f);
     // In the paper theme the rim is the card's own white edge, not a dark
@@ -449,11 +455,11 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = React.memo(({ ink, onSide
     const inkViolet = new THREE.Color(0x8a857b);
     const cyanLight = new THREE.Color(0x00f0ff);
 
-    let settledSide: CardSide = "front";
+    let settledSide: CardSide = initialSide;
     let dragging = false;
     let mode: "idle" | "drag" | "anim" = "idle";
     let anim: CardAnim | null = null;
-    let inkMix = 0;
+    let inkMix = initialSide === "back" ? 1 : 0;
     let dragDistance = 0;
     let lastX = 0;
     let lastY = 0;
@@ -731,7 +737,7 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = React.memo(({ ink, onSide
         <canvas className="pixel-canvas" id="pixel-canvas" ref={canvasRef} />
         <img
           className="pixel-fallback"
-          src="assets/avatars/avatar-card.webp"
+          src="/assets/avatars/avatar-card.webp"
           alt="RoL1n_SrP pixel avatar with pink guitar"
         />
       </div>

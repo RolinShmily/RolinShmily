@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { Link } from "react-router";
 import { PixelAvatar } from "./PixelAvatar";
 import { SOCIAL_LINKS } from "../data/socials";
 import { prefersReducedMotion } from "../utils/motion";
@@ -159,14 +160,14 @@ export const Hero: React.FC<HeroProps> = React.memo(({ onOpenWeChat, avatarInk, 
                 </svg>
               </span>
             </a>
-            <a href="#works" className="hero-action-pill" title={t.hero.actions.works}>
+            <Link to="/works" className="hero-action-pill" title={t.hero.actions.works}>
               <span>{t.hero.actions.works}</span>
               <span className="pill-arrow-wrap">
                 <svg className="pill-arrow" width="18" height="18">
                   <use href="#icon-arrow-right" />
                 </svg>
               </span>
-            </a>
+            </Link>
             <a
               className="hero-action-pill hero-action-cta"
               href="mailto:contact@srprolin.com"

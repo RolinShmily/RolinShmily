@@ -22,7 +22,15 @@ export const en: I18nDictionary = {
   },
   about: {
     title: "About Me",
-    p1_pre: "Hey, I'm RoL1n — an electronic info undergrad. I spend most of my time on Windows + WSL, always leaning into Linux and the open-web world. Fueled by genuine curiosity, I build with TypeScript and Python alongside ",
+    p1_pre: "👋 Hey, I'm RoL1n — an electronic info undergrad. I spend most of my time on ",
+    p1_win: "Windows",
+    p1_os_sep: " + ",
+    p1_linux: "Linux",
+    p1_mid1: ", always leaning into open source and the open-web world. I frequently use ",
+    p1_ts: "TypeScript",
+    p1_lang_sep: " and ",
+    p1_py: "Python",
+    p1_mid2: " alongside ",
     p1_tool: "pi-coding-agent",
     p1_post: ", just trying to understand computers and everything built on top of them.",
     p2_pre: "When I step away from code, my downtime is pretty simple: writing tech notes and thoughts on ",
@@ -38,6 +46,7 @@ export const en: I18nDictionary = {
   },
   works: {
     title: "Works",
+    subtitle: "Open-source tools, desktop apps, personal infrastructure & side projects built along the way.",
     projects: {
       "pi-kit": {
         title: "pi-kit",
@@ -62,6 +71,26 @@ export const en: I18nDictionary = {
       "porter-workflow": {
         title: "porter-workflow",
         description: "Plan-first video localization: local/API ASR, key-free/LLM translation & FFmpeg hardsub (Python, WebUI & Skill)",
+      },
+      "wsbridge-mcp": {
+        title: "wsbridge-mcp",
+        description: "Single-binary Go MCP bridge with OAuth 2.1, os.Root sandbox & tunnel for ChatGPT, Gemini & Claude",
+      },
+      "md2wechat": {
+        title: "md2wechat",
+        description: "Format Git Markdown posts with 28 WeChat-safe themes & sync incrementally to Draft Box (@rol1n/md2wechat)",
+      },
+      "dotfiles": {
+        title: "SrP-Dotfiles",
+        description: "Cross-platform dotfiles & zero-dependency Python installer with CN mirrors for Debian, Fedora & Windows",
+      },
+      "herdr-sftp": {
+        title: "herdr-sftp",
+        description: "hc-aware SFTP/SCP right-panel mod for Herdr Desktop with drag-and-drop transfers, inline chmod & remote ops",
+      },
+      "agent-skills": {
+        title: "agent-skills",
+        description: "Agent-agnostic collection of reusable procedural SOP skills for Claude Code, Cursor, Codex & Gemini",
       },
       "20-fruit-recognition": {
         title: "20-Fruit_Recognition_System",

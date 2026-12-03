@@ -1,13 +1,23 @@
 import React, { useState, useEffect, useRef } from "react";
+import { Link, useLocation } from "react-router";
 import { useI18n } from "../i18n/context";
 
 export const Navbar: React.FC = () => {
   const { t, locale, toggleLocale } = useI18n();
+  const location = useLocation();
+  const isHome = location.pathname === "/";
+  const isWorks = location.pathname === "/works";
+
   const [isOpen, setIsOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("hero");
   const [inHero, setInHero] = useState(true);
 
   const lastScrollY = useRef(0);
+
+  // Close mobile drawer on route change
+  useEffect(() => {
+    setIsOpen(false);
+  }, [location.pathname, location.hash]);
 
   // Close mobile drawer on Escape key
   useEffect(() => {
@@ -32,6 +42,12 @@ export const Navbar: React.FC = () => {
   }, []);
 
   useEffect(() => {
+    if (!isHome) {
+      setInHero(false);
+      setActiveSection(isWorks ? "works" : "");
+      return;
+    }
+
     const handleScroll = () => {
       const scrollY = window.scrollY;
       const heroThreshold = 260;
@@ -49,8 +65,8 @@ export const Navbar: React.FC = () => {
       // hero lets it slide away again.
       lastScrollY.current = scrollY;
 
-      // Active section spy
-      const sections = ["hero", "about", "works"];
+      // Active section spy (Home route has hero & about)
+      const sections = ["hero", "about"];
       const scrollPos = scrollY + 160;
       let current = "";
 
@@ -80,9 +96,33 @@ export const Navbar: React.FC = () => {
     return () => {
       window.removeEventListener("scroll", handleScroll);
     };
-  }, [isOpen]);
+  }, [isHome, isWorks, isOpen]);
 
-  const isHidden = inHero && !isOpen;
+  const handleHomeClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    setIsOpen(false);
+    if (isHome) {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
+
+  const handleAboutClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    setIsOpen(false);
+    if (isHome) {
+      e.preventDefault();
+      document.getElementById("about")?.scrollIntoView({ behavior: "smooth" });
+    }
+  };
+
+  const handleWorksClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    setIsOpen(false);
+    if (isWorks) {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
+
+  const isHidden = isHome && inHero && !isOpen;
 
   return (
     <>
@@ -91,17 +131,17 @@ export const Navbar: React.FC = () => {
         className={isHidden ? "nav-hidden" : ""}
       >
         <div className="nav-capsule">
-          <a href="#hero" className="nav-logo" title="Back to top" onClick={() => setIsOpen(false)}>
-            <img src="assets/avatars/avatar-profile.png" alt="RoL1n_SrP" className="nav-avatar" />
+          <Link to="/" className="nav-logo" title="Back to home" onClick={handleHomeClick}>
+            <img src="/assets/avatars/avatar-profile.png" alt="RoL1n_SrP" className="nav-avatar" />
             <span className="nav-name">RoL1n</span>
-          </a>
+          </Link>
 
           {/* Clean nav links with icons - NO rounded boxes */}
           <nav className="nav-links" aria-label="Main Navigation">
-            <a
-              href="#hero"
-              className={`nav-link ${activeSection === "hero" ? "active" : ""}`}
-              onClick={() => setIsOpen(false)}
+            <Link
+              to="/"
+              className={`nav-link ${isHome && activeSection === "hero" ? "active" : ""}`}
+              onClick={handleHomeClick}
             >
               <svg
                 viewBox="0 0 24 24"
@@ -118,11 +158,11 @@ export const Navbar: React.FC = () => {
                 <polyline points="9 22 9 12 15 12 15 22" />
               </svg>
               <span>{t.nav.home}</span>
-            </a>
-            <a
-              href="#about"
-              className={`nav-link ${activeSection === "about" ? "active" : ""}`}
-              onClick={() => setIsOpen(false)}
+            </Link>
+            <Link
+              to="/#about"
+              className={`nav-link ${isHome && activeSection === "about" ? "active" : ""}`}
+              onClick={handleAboutClick}
             >
               <svg
                 viewBox="0 0 24 24"
@@ -139,11 +179,11 @@ export const Navbar: React.FC = () => {
                 <path d="M20 21a8 8 0 0 0-16 0" />
               </svg>
               <span>{t.nav.about}</span>
-            </a>
-            <a
-              href="#works"
-              className={`nav-link ${activeSection === "works" ? "active" : ""}`}
-              onClick={() => setIsOpen(false)}
+            </Link>
+            <Link
+              to="/works"
+              className={`nav-link ${isWorks ? "active" : ""}`}
+              onClick={handleWorksClick}
             >
               <svg
                 viewBox="0 0 24 24"
@@ -161,7 +201,7 @@ export const Navbar: React.FC = () => {
                 <polyline points="2 12 12 17 22 12" />
               </svg>
               <span>{t.nav.works}</span>
-            </a>
+            </Link>
           </nav>
 
           {/* Right cluster: Frameless Lang toggle + Frameless GitHub Source link */}
@@ -211,10 +251,10 @@ export const Navbar: React.FC = () => {
 
         {/* Mobile Drawer */}
         <div className={`nav-mobile-menu ${isOpen ? "open" : ""}`} aria-hidden={!isOpen}>
-          <a
-            href="#hero"
-            className={`nav-mobile-item ${activeSection === "hero" ? "active" : ""}`}
-            onClick={() => setIsOpen(false)}
+          <Link
+            to="/"
+            className={`nav-mobile-item ${isHome && activeSection === "hero" ? "active" : ""}`}
+            onClick={handleHomeClick}
           >
             <svg
               viewBox="0 0 24 24"
@@ -231,11 +271,11 @@ export const Navbar: React.FC = () => {
               <polyline points="9 22 9 12 15 12 15 22" />
             </svg>
             <span>{t.nav.home}</span>
-          </a>
-          <a
-            href="#about"
-            className={`nav-mobile-item ${activeSection === "about" ? "active" : ""}`}
-            onClick={() => setIsOpen(false)}
+          </Link>
+          <Link
+            to="/#about"
+            className={`nav-mobile-item ${isHome && activeSection === "about" ? "active" : ""}`}
+            onClick={handleAboutClick}
           >
             <svg
               viewBox="0 0 24 24"
@@ -252,11 +292,11 @@ export const Navbar: React.FC = () => {
               <path d="M20 21a8 8 0 0 0-16 0" />
             </svg>
             <span>{t.nav.about}</span>
-          </a>
-          <a
-            href="#works"
-            className={`nav-mobile-item ${activeSection === "works" ? "active" : ""}`}
-            onClick={() => setIsOpen(false)}
+          </Link>
+          <Link
+            to="/works"
+            className={`nav-mobile-item ${isWorks ? "active" : ""}`}
+            onClick={handleWorksClick}
           >
             <svg
               viewBox="0 0 24 24"
@@ -274,7 +314,7 @@ export const Navbar: React.FC = () => {
               <polyline points="2 12 12 17 22 12" />
             </svg>
             <span>{t.nav.works}</span>
-          </a>
+          </Link>
 
           <div className="nav-mobile-divider" />
 

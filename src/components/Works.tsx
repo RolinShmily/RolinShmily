@@ -6,8 +6,11 @@ export const Works: React.FC = () => {
   const { t } = useI18n();
 
   return (
-    <section id="works" className="section">
-      <h2 className="section-title reveal">{t.works.title}</h2>
+    <section id="works" className="section works-page">
+      <header className="works-page-header reveal">
+        <h1 className="section-title works-page-title">{t.works.title}</h1>
+        <p className="works-page-subtitle">{t.works.subtitle}</p>
+      </header>
       <div id="featured-projects" className="featured-projects">
         {PROJECTS.map((project) => {
           const trans = t.works.projects[project.id];

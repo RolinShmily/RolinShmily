@@ -19,6 +19,18 @@ const MIME_MAP: Record<string, string> = {
 };
 
 function serveStaticFolders(): Plugin {
+  const rewriteResumeRoute = (
+    req: { url?: string },
+    next: () => void
+  ) => {
+    const rawUrl = req.url || "";
+    const [pathname, query] = rawUrl.split("?");
+    if (pathname === "/resume" || pathname === "/resume/") {
+      req.url = query ? `/resume.html?${query}` : "/resume.html";
+    }
+    next();
+  };
+
   return {
     name: "serve-static-folders",
     configureServer(server) {
@@ -34,7 +46,12 @@ function serveStaticFolders(): Plugin {
             return fs.createReadStream(filePath).pipe(res);
           }
         }
-        next();
+        rewriteResumeRoute(req as { url?: string }, next);
+      });
+    },
+    configurePreviewServer(server) {
+      server.middlewares.use((req, _res, next) => {
+        rewriteResumeRoute(req as { url?: string }, next);
       });
     },
     closeBundle() {

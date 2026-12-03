@@ -7,3 +7,4 @@ preview_urls = false
 # Assets-only Worker. Serves the Vite production build output from dist/.
 [assets]
 directory = "dist"
+not_found_handling = "single-page-application"

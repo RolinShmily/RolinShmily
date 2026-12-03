@@ -1,0 +1,677 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/png" href="/assets/avatars/avatar-profile.png">
+<title>简历 · Resume</title>
+<style>
+  :root {
+    --ink: #172334;
+    --muted: #475569;
+    --subtle: #64748b;
+    --accent: #113861;
+    --line: #cbd5e1;
+    --icon-stroke: #1e3a5f;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #e9eef3;
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+  .sheet-viewport {
+    --sheet-scale: 1;
+    position: relative;
+    width: 210mm;
+    min-height: 297mm;
+    margin: 28px auto;
+  }
+  .sheet-viewport.is-compact {
+    margin-top: 46px;
+    margin-bottom: 20px;
+  }
+  .sheet-scaler {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 210mm;
+    min-height: 297mm;
+    transform: scale(var(--sheet-scale));
+    transform-origin: top left;
+  }
+  .page {
+    width: 210mm;
+    min-height: 297mm;
+    height: auto;
+    margin: 0;
+    padding: 10.5mm 15.5mm 9.5mm;
+    background: #ffffff;
+    box-shadow: 0 10px 36px rgba(15, 23, 42, 0.11), 0 2px 8px rgba(15, 23, 42, 0.05);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+  }
+  header {
+    padding-bottom: 3.4mm;
+    border-bottom: 2px solid var(--accent);
+  }
+  .header-main {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  h1 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    color: var(--accent);
+  }
+  .role-title {
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .contacts {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 15px;
+    row-gap: 3px;
+    margin-top: 6px;
+    font-size: 10px;
+    color: var(--muted);
+  }
+  .contact-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4.5px;
+  }
+  .contact-icon {
+    width: 12px;
+    height: 12px;
+    stroke: var(--icon-stroke);
+    stroke-width: 1.8;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+  }
+  .contacts a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .contacts a:hover { text-decoration: underline; }
+
+  section {
+    margin-top: 2.5mm;
+  }
+  h2 {
+    margin: 0 0 1.6mm;
+    padding-bottom: 1mm;
+    color: var(--accent);
+    font-size: 11.8px;
+    font-weight: 750;
+    letter-spacing: 0.5px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .sec-icon {
+    width: 13.5px;
+    height: 13.5px;
+    stroke: var(--accent);
+    stroke-width: 1.9;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+  }
+  .row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .title {
+    font-size: 10.8px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .date {
+    font-size: 9px;
+    color: var(--subtle);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    white-space: nowrap;
+  }
+  .desc-inline {
+    margin: 1.4mm 0 0;
+    font-size: 9.6px;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+
+  .project-item {
+    margin-bottom: 1.85mm;
+  }
+  .project-item:last-child {
+    margin-bottom: 0;
+  }
+  .project-meta {
+    font-size: 8.8px;
+    color: var(--subtle);
+    margin: 0.45mm 0 0.75mm;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    display: flex;
+    justify-content: space-between;
+  }
+  .project-meta a {
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  ul.points {
+    margin: 0;
+    padding-left: 14px;
+    list-style-type: disc;
+  }
+  ul.points li {
+    margin: 0.4mm 0;
+    font-size: 9.3px;
+    line-height: 1.42;
+    color: var(--ink);
+  }
+  ul.points li::marker {
+    color: #4b6b8b;
+    font-size: 0.85em;
+  }
+  ul.points li strong {
+    color: var(--accent);
+  }
+  ul.points a {
+    color: var(--accent);
+    text-decoration: none;
+  }
+  ul.points a:hover { text-decoration: underline; }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.94em;
+  }
+
+  .skills-table {
+    display: table;
+    width: 100%;
+    margin-top: 0.8mm;
+    border-collapse: separate;
+    border-spacing: 0 1.1mm;
+  }
+  .skill-row {
+    display: table-row;
+    font-size: 9.2px;
+    line-height: 1.44;
+    color: var(--ink);
+  }
+  .skill-header {
+    display: table-cell;
+    width: 96px;
+    white-space: nowrap;
+    vertical-align: top;
+    padding-top: 0.5px;
+    color: var(--accent);
+    font-weight: 750;
+  }
+  .header-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 4.5px;
+  }
+  .tech-icon-stroke {
+    width: 12.5px;
+    height: 12.5px;
+    stroke: var(--accent);
+    stroke-width: 1.8;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+  }
+  .skill-content {
+    display: table-cell;
+    vertical-align: top;
+  }
+
+  .action-layer {
+    position: absolute;
+    top: 12px;
+    right: 14px;
+    z-index: 20;
+  }
+  .sheet-viewport.is-compact .action-layer {
+    top: -36px;
+    right: 0;
+  }
+  .export-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 30px;
+    padding: 0 12px 0 10px;
+    border: 1px solid rgba(17, 56, 97, 0.12);
+    border-radius: 999px;
+    background: rgba(17, 56, 97, 0.92);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+    cursor: pointer;
+    box-shadow: 0 2px 10px rgba(17, 56, 97, 0.22);
+    transition: background-color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
+  }
+  .export-btn:hover {
+    background: #0c2b4d;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(17, 56, 97, 0.3);
+  }
+  .export-btn:active {
+    transform: translateY(0);
+  }
+  .export-btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .action-icon {
+    width: 13.5px;
+    height: 13.5px;
+    stroke: currentColor;
+    stroke-width: 2.1;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+  }
+  /* === REDACTION SEAL STICKERS (removable / swappable) === */
+  .name-redacted,
+  .phone-redacted {
+    display: inline-flex;
+    align-items: center;
+  }
+  .seal-sticker {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    vertical-align: middle;
+    background: linear-gradient(135deg, #fef08a 0%, #f5c946 100%);
+    color: #b91c1c;
+    border: 1.2px solid rgba(185, 28, 28, 0.72);
+    border-radius: 2px;
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 255, 255, 0.45),
+      1px 1.5px 0 rgba(17, 56, 97, 0.22);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-weight: 800;
+    line-height: 1;
+    user-select: none;
+    cursor: default;
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .seal-sticker::before {
+    content: "";
+    position: absolute;
+    inset: 1.5px;
+    border: 0.75px dashed rgba(185, 28, 28, 0.42);
+    border-radius: 1px;
+    pointer-events: none;
+  }
+  .seal-name {
+    height: 21px;
+    padding: 0 5px;
+    margin: 0 2px;
+    font-size: 9.5px;
+    letter-spacing: 0.8px;
+    transform: rotate(-6deg) translateY(-1.5px);
+  }
+  .seal-name:hover {
+    transform: rotate(-1.5deg) translateY(-2.5px) scale(1.06);
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 255, 255, 0.5),
+      2px 3px 6px rgba(17, 56, 97, 0.24);
+  }
+  .seal-phone {
+    height: 13px;
+    padding: 0 6.5px;
+    margin-left: 1px;
+    font-size: 7.2px;
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+    transform: rotate(1.5deg) translateY(-0.5px);
+  }
+  .seal-phone:hover {
+    transform: rotate(0deg) translateY(-1.5px) scale(1.06);
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 255, 255, 0.5),
+      1.5px 2.5px 5px rgba(17, 56, 97, 0.22);
+  }
+  /* === /REDACTION SEAL STICKERS === */
+
+  @page {
+    size: A4;
+    margin: 0;
+  }
+  @media print {
+    html, body { background: #fff; }
+    .action-layer { display: none !important; }
+    .sheet-viewport {
+      width: auto !important;
+      height: auto !important;
+      margin: 0 !important;
+    }
+    .sheet-scaler {
+      position: static !important;
+      transform: none !important;
+      width: auto !important;
+      height: auto !important;
+    }
+    .page {
+      margin: 0 !important;
+      box-shadow: none !important;
+      min-height: 297mm;
+      height: auto;
+      overflow: visible;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="sheet-viewport" id="sheetViewport">
+<div class="sheet-scaler">
+<main class="page" id="resumePage">
+  <div>
+    <!-- 头部基本信息 -->
+    <header>
+      <div class="header-main">
+        <h1 class="name-redacted"><span>刘</span><!-- REDACT:name-mid --><span class="seal-sticker seal-name" title="已脱敏 · 源码不含中间字" aria-label="已隐藏">机密</span><!-- /REDACT:name-mid --><span>琳</span></h1>
+        <span class="role-title">求职意向：软件开发 · 嵌入式软件 · 全栈 / AI 应用开发</span>
+      </div>
+      <div class="contacts">
+        <span class="contact-item">
+          <svg class="contact-icon" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          <!-- REDACT:phone --><span class="seal-sticker seal-phone" title="已脱敏 · 源码不含手机号" aria-label="手机号已隐藏">TOP SECRET</span><!-- /REDACT:phone -->
+        </span>
+        <span class="contact-item">
+          <svg class="contact-icon" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          <a href="mailto:contact@srprolin.com">contact@srprolin.com</a>
+        </span>
+        <span class="contact-item">
+          <svg class="contact-icon" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <a href="https://srprolin.com" target="_blank">srprolin.com</a>
+        </span>
+        <span class="contact-item">
+          <svg class="contact-icon" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <a href="https://blog.srprolin.com" target="_blank">blog.srprolin.com</a>
+        </span>
+        <span class="contact-item">
+          <svg class="contact-icon" viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+          <a href="https://github.com/RolinShmily" target="_blank">github.com/RolinShmily</a>
+        </span>
+      </div>
+    </header>
+
+    <!-- 教育背景 -->
+    <section>
+      <h2>
+        <svg class="sec-icon" viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+        教育背景
+      </h2>
+      <div class="row">
+        <span class="title">河南工业大学 · 电子信息工程 · 本科</span>
+        <span class="date">2023.09 — 2027.06（预计）</span>
+      </div>
+      <div class="desc-inline">
+        核心基础：程序设计基础（93）、Python 编程与实践（98）、数字图像处理（93）、单片机与嵌入式、数字信号处理、电路分析；2024 校三好学生、CET-4。
+      </div>
+    </section>
+
+    <!-- 工程实践经历 -->
+    <section>
+      <h2>
+        <svg class="sec-icon" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+        工程实践经历
+      </h2>
+
+      <!-- 1. 博客 -->
+      <div class="project-item">
+        <div class="row">
+          <span class="title">SrP-BloG｜纯静态技术博客与内容分发系统</span>
+          <span class="date">2024.07 — 至今</span>
+        </div>
+        <div class="project-meta">
+          <span>Vite 7 · React Router 7 · TypeScript · Tailwind CSS · Cloudflare Workers / D1</span>
+          <a href="https://blog.srprolin.com" target="_blank">blog.srprolin.com</a>
+        </div>
+        <ul class="points">
+          <li><strong>全静态预渲染与构建管线：</strong>采用 Vite 7 + React Router 7（<code>ssr: false</code>）全站静态预渲染并托管于 Cloudflare Workers；构建期同源同步资产，集成 <code>sharp</code> 768px WebP 缩略图（体积缩减 95%）、<strong>Satori</strong> 动态 OG 卡片、<strong>Pagefind</strong> 全文检索与 85 项内容校验。</li>
+          <li><strong>边缘服务与技术写作：</strong>独立开发 Cloudflare Workers + D1 无明文 IP 统计（每日加盐哈希去重）与 Sveltia CMS OAuth 服务，集成 Waline 评论与自托管 WOFF2 字体；公开发表 <strong>62 篇</strong>原创技术实战长文。</li>
+        </ul>
+      </div>
+
+      <!-- 2. wsbridge-mcp -->
+      <div class="project-item">
+        <div class="row">
+          <span class="title">wsbridge-mcp｜单二进制本地工作区 MCP 桥接服务</span>
+          <span class="date">2026.11 — 至今</span>
+        </div>
+        <div class="project-meta">
+          <span>Go 1.25 (CGO_ENABLED=0) · OAuth 2.1 · MCP SDK · os.Root · bbolt · cloudflared</span>
+          <a href="https://github.com/RolinShmily/wsbridge-mcp" target="_blank">github.com/RolinShmily/wsbridge-mcp</a>
+        </div>
+        <ul class="points">
+          <li><strong>OAuth 2.1 授权与内核沙盒：</strong>单静态二进制内置完整 <strong>OAuth 2.1</strong> 服务（DCR / PKCE S256 / 令牌轮换与重放吊销 / Argon2id + <code>bbolt</code>）及 Streamable HTTP MCP 端点；基于 Go <code>os.Root</code> 内核沙盒阻断目录穿越、符号链接逃逸及敏感路径访问。</li>
+          <li><strong>安全读写与多端直连：</strong>实现写前快照、<code>expected_sha256</code> 乐观锁、编译期白名单检查与 <code>wsbridge use</code> 不断链热切工作区；托管 <code>cloudflared</code> 隧道，跨平台支持 ChatGPT、Gemini、Claude 安全协作开发。</li>
+        </ul>
+      </div>
+
+      <!-- 3. Porter Workflow -->
+      <div class="project-item">
+        <div class="row">
+          <span class="title">Porter Workflow｜自动化视频本地化工作流与 Agent Skill</span>
+          <span class="date">2026.08 — 至今</span>
+        </div>
+        <div class="project-meta">
+          <span>Python 3.11+ · Faster-Whisper · FFmpeg (libass) · Gradio WebUI · PyPI v0.4.2</span>
+          <a href="https://github.com/RolinShmily/porter-workflow" target="_blank">github.com/RolinShmily/porter-workflow</a>
+        </div>
+        <ul class="points">
+          <li><strong>Plan-First 单能力引擎与 Skill：</strong>设计七阶段/六工作流规划模型（<code>WorkflowPlan</code>），拒绝隐式回退并输出可重规划方案，支持多平台源与 1080p 画质平滑降级；提供 <code>porter.core</code>、Gradio WebUI 及自包含 Agent Skill，已发版至 PyPI（v0.4.2）。</li>
+          <li><strong>离线 ASR 与端到端硬字幕：</strong>基于 Faster-Whisper / CTranslate2 实现本地离线转录（CPU 实测 18 秒音频耗时 7.2 秒），结合免密钥/LLM 上下文意译与 FFmpeg（<code>libass</code>）管线，自动化合成双语/纯中文硬字幕视频。</li>
+        </ul>
+      </div>
+
+      <!-- 4. SrP-Dotfiles & pi-kit -->
+      <div class="project-item">
+        <div class="row">
+          <span class="title">SrP-Dotfiles &amp; pi-kit｜跨平台声明式环境引擎与 Pi Agent 扩展套件</span>
+          <span class="date">2026.07 — 至今</span>
+        </div>
+        <div class="project-meta">
+          <span>Python 3.9+ (stdlib) · TypeScript · Cloudflare Workers · npm @rol1n/pi-kit v0.3.1</span>
+          <span><a href="https://github.com/RolinShmily/dotfiles" target="_blank">github.com/RolinShmily/dotfiles</a> · <a href="https://github.com/RolinShmily/pi-kit" target="_blank">pi-kit</a></span>
+        </div>
+        <ul class="points">
+          <li><strong>零依赖声明式安装引擎：</strong>以 Python 3.9+ 标准库编排 Debian/Ubuntu、Fedora、Windows 声明式清单，支持交互重试审计、仅拷贝备份部署与代理/镜像探测；配套 Cloudflare Worker 与可视化配置生成器（<a href="https://dot.srprolin.com/config" target="_blank">dot.srprolin.com/config</a>）。</li>
+          <li><strong>Pi Agent 扩展生态：</strong>独立拆分发布 npm 套件 <code>@rol1n/pi-kit</code>，含 <strong>15 个扩展、6 套模板与 <code>worktree-studio</code> Skill</strong>，涵盖观测记忆（<code>memory-log</code>）、多 Pane 子智能体并发调度、语音输入（<code>tui-asr</code>）及 <code>magpie-gateway</code> 原生 Provider。</li>
+        </ul>
+      </div>
+
+      <!-- 5. SrP-CFG -->
+      <div class="project-item">
+        <div class="row">
+          <span class="title">SrP-CFG for CS2｜分层 C++ 桌面配置工作台与全流程交付</span>
+          <span class="date">2025.10 — 至今</span>
+        </div>
+        <div class="project-meta">
+          <span>C++17 · Qt 6 / QML (HuskarUI) · React 19 / Vite · Pagefind · Cloudflare Workers</span>
+          <a href="https://github.com/RolinShmily/SrP-CFG_ForCS2" target="_blank">github.com/RolinShmily/SrP-CFG_ForCS2 (34 Stars)</a>
+        </div>
+        <ul class="points">
+          <li><strong>核心解耦与原生安全机制：</strong>分离扁平化 C++17 <code>core</code> 纯逻辑库与 Qt 6 / QML 桌面客户端；严格依托原生 <code>+exec</code>/KV3 机制（零注入），实现 20 代去重原子快照回滚、暂存区事务更新、SHA-256 内容校验与运行进程防护。</li>
+          <li><strong>官网检索与边缘镜像 CI/CD：</strong>基于 React 19 + Vite + Pagefind 构建展示站与 5,500+ 条 CS2 控制台指令检索中心（<a href="https://cfg.srprolin.com" target="_blank">cfg.srprolin.com</a>），经 Worker 反代 Releases；Inno Setup + GitHub Actions 全自动编译发版（v3.5.0）。</li>
+        </ul>
+      </div>
+
+      <!-- 6. 水果识别 -->
+      <div class="project-item">
+        <div class="row">
+          <span class="title">水果识别与智能分析系统｜ResNet18 + CBAM 注意力模型</span>
+          <span class="date">2026.04</span>
+        </div>
+        <div class="project-meta">
+          <span>PyTorch · CBAM 注意力 · CutMix · ONNX Runtime</span>
+          <a href="https://github.com/RolinShmily/20-Fruit_Recognition_System" target="_blank">github.com/RolinShmily/20-Fruit_Recognition_System</a>
+        </div>
+        <ul class="points">
+          <li><strong>注意力机制与两阶段微调：</strong>针对自然背景干扰，在 ResNet18 的 Layer2/3/4 接入 CBAM 通道空间双注意力，配合 CutMix 数据增强；两阶段渐进微调策略下，20 种自然场景水果测试集分类准确率达到 <strong>91.78%</strong>。</li>
+          <li><strong>ONNX 独立桌面应用：</strong>将模型导出为 ONNX 格式，使用 ONNX Runtime 开发桌面预测应用，脱离完整 PyTorch 环境，打包体积由 2GB 精简至 <strong>~150MB</strong>。</li>
+        </ul>
+      </div>
+
+      <!-- 7. 嵌入式智能小车软硬协同 -->
+      <div class="project-item">
+        <div class="row">
+          <span class="title">嵌入式智能小车软硬协同控制系统｜双芯片平台闭环与开环对比</span>
+          <span class="date">2026.06 · 2026.09</span>
+        </div>
+        <div class="project-meta">
+          <span>Embedded C · TI MSPM0G3507 / STM32F103 · 增量式 PI 闭环 · I2C / SPI</span>
+          <a href="https://github.com/RolinShmily/MSPM0G3507_Tracking_Car" target="_blank">github.com/RolinShmily/MSPM0G3507_Tracking_Car</a>
+        </div>
+        <ul class="points">
+          <li><strong>TI MSPM0G3507 实时闭环循迹：</strong>在 100Hz 定时中断中执行<strong>增量式 PI 速度闭环</strong>（引入 30ms 滑动窗口平抑量化噪声）与 8 路灰度加权质心解算，实测转速稳态误差 &lt; ±1%，配置 WWDT0 独立看门狗及 I2C 9 时钟总线防死锁机制。</li>
+          <li><strong>STM32F103 多传感器开环系统：</strong>模块化编写驱动，集成电机驱动、超声波避障（SR04）、TCRT5000、ST7735S SPI 彩屏及串口透传，通过多传感器状态机实现自主巡航；深入对比德州仪器 DriverLib 与意法半导体标准库/HAL 的封装机制差异。</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 技术栈与能力矩阵（表格化完美对齐） -->
+    <section>
+      <h2>
+        <svg class="sec-icon" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+        技术栈与能力矩阵
+      </h2>
+      <div class="skills-table">
+        <div class="skill-row">
+          <div class="skill-header">
+            <span class="header-wrap">
+              <svg class="tech-icon-stroke" viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+              编程语言：
+            </span>
+          </div>
+          <div class="skill-content">C++ (C++17)、C (ARM 寄存器与外设驱动)、Go (Go 1.25 / OAuth 2.1 / 系统工具)、Python (标准库自动化 / PyTorch / Faster-Whisper)、TypeScript / JavaScript (ES6+ / React)、Shell / PowerShell 7。</div>
+        </div>
+        <div class="skill-row">
+          <div class="skill-header">
+            <span class="header-wrap">
+              <svg class="tech-icon-stroke" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+              框架与系统：
+            </span>
+          </div>
+          <div class="skill-content">Qt 6 (QML / HuskarUI)、React 19 / Vite 7 / React Router 7 / Tailwind CSS、Cloudflare Workers / D1、Git &amp; GitHub Actions CI/CD、Docker、Linux 基础运维 (Debian / Fedora / PVE / OpenWrt)。</div>
+        </div>
+        <div class="skill-row">
+          <div class="skill-header">
+            <span class="header-wrap">
+              <svg class="tech-icon-stroke" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="15" x2="23" y2="15"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="15" x2="4" y2="15"/></svg>
+              嵌入式硬件：
+            </span>
+          </div>
+          <div class="skill-content">TI MSPM0G3507 (DriverLib / SysConfig)、STM32F103 (标准库 / HAL)、通信协议 (I2C / SPI / UART)、电机控制 (TB6612 / L9110S / 增量式 PI 与开环控制对比)。</div>
+        </div>
+        <div class="skill-row">
+          <div class="skill-header">
+            <span class="header-wrap">
+              <svg class="tech-icon-stroke" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/><line x1="8" y1="16" x2="8" y2="16"/><line x1="16" y1="16" x2="16" y2="16"/></svg>
+              AI Agent：
+            </span>
+          </div>
+          <div class="skill-content">熟练运用 Claude Code、Pi Agent、Codex 等智能体编程中枢；具备自主开发安全级 Model Context Protocol (MCP) 服务端、Agent Skill 及 Pi 扩展套件（npm / PyPI 发包）的工程实践。</div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+</div>
+
+<!-- 独立覆盖层：与纸张节点分离，@media print 整层屏蔽 -->
+<div class="action-layer" role="region" aria-label="简历操作">
+  <button type="button" class="export-btn" id="exportPdfBtn" title="使用浏览器打印 / 另存为 PDF">
+    <svg class="action-icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+    <span>导出 PDF</span>
+  </button>
+</div>
+</div>
+
+<script>
+  (() => {
+    const viewport = document.getElementById('sheetViewport');
+    const page = document.getElementById('resumePage');
+    const btn = document.getElementById('exportPdfBtn');
+
+    const applyScale = () => {
+      if (!viewport || !page) return;
+      const vw = document.documentElement.clientWidth;
+      const baseW = page.offsetWidth;
+      const baseH = page.offsetHeight;
+      if (!baseW || !baseH) return;
+
+      let scale;
+      if (vw < 900) {
+        const gutter = vw < 520 ? 16 : 32;
+        scale = Math.min(1, (vw - gutter) / baseW);
+      } else {
+        const targetW = Math.min(1140, Math.max(baseW, vw * 0.68));
+        scale = targetW / baseW;
+      }
+
+      scale = Math.round(scale * 1000) / 1000;
+      viewport.style.setProperty('--sheet-scale', String(scale));
+      viewport.style.width = `${(baseW * scale).toFixed(2)}px`;
+      viewport.style.height = `${(baseH * scale).toFixed(2)}px`;
+      viewport.classList.toggle('is-compact', scale < 0.88);
+    };
+
+    applyScale();
+    window.addEventListener('resize', applyScale);
+    window.addEventListener('load', applyScale);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(applyScale);
+    }
+    if (typeof ResizeObserver !== 'undefined' && page) {
+      new ResizeObserver(applyScale).observe(page);
+    }
+
+    if (btn) {
+      const originalTitle = document.title;
+      const pdfTitle = 'Resume-简历';
+      const restore = () => { document.title = originalTitle; };
+      window.addEventListener('afterprint', restore);
+      btn.addEventListener('click', () => {
+        document.title = pdfTitle;
+        window.print();
+      });
+    }
+  })();
+</script>
+</body>
+</html>

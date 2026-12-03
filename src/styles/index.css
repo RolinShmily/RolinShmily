@@ -53,7 +53,7 @@
   --font-body: var(--font-latin), var(--font-cjk), system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
   --font-mono: var(--font-mono-latin), var(--font-cjk), ui-monospace, "Cascadia Code", Menlo, Consolas, monospace;
   --nav-height: 80px;
-  --section-padding: 115px 0;
+  --section-py: 115px;
 }
 
 button, input, textarea, select {
@@ -127,8 +127,14 @@ a:hover {
   color: var(--accent-pink);
 }
 
+.page-main {
+  position: relative;
+  z-index: 1;
+  min-height: 55vh;
+}
+
 .section {
-  padding: var(--section-padding) 1.5rem;
+  padding: var(--section-py) 1.5rem 2.5rem;
   max-width: 1200px;
   margin: 0 auto;
   position: relative;
@@ -142,7 +148,7 @@ a:hover {
   text-transform: uppercase;
   text-align: left;
   margin-bottom: 1.5rem;
-  color: #f06e8e;
+  color: #ffffff;
 }
 
 /* === Particle Canvas === */
@@ -226,7 +232,7 @@ a:hover {
 .nav-name {
   font-family: var(--font-heading);
   font-weight: 700;
-  font-size: 0.98rem;
+  font-size: 0.94rem;
   color: #ffffff;
   letter-spacing: -0.01em;
 }
@@ -245,7 +251,7 @@ a:hover {
   padding: 0.3rem 0.45rem;
   color: rgba(255, 255, 255, 0.6);
   font-family: var(--font-mono);
-  font-size: 0.84rem;
+  font-size: 0.78rem;
   font-weight: 500;
   text-decoration: none;
   background: transparent !important;
@@ -300,7 +306,7 @@ a:hover {
   outline: none;
   color: rgba(255, 255, 255, 0.55);
   font-family: var(--font-mono);
-  font-size: 0.82rem;
+  font-size: 0.76rem;
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
@@ -347,7 +353,7 @@ a:hover {
   outline: none;
   color: rgba(255, 255, 255, 0.65);
   font-family: var(--font-mono);
-  font-size: 0.82rem;
+  font-size: 0.76rem;
   font-weight: 500;
   text-decoration: none;
   cursor: pointer;
@@ -782,7 +788,7 @@ a:hover {
 
 .terminal-role {
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   gap: 0.4rem;
   font-size: 1rem;
   color: var(--text-primary);
@@ -798,7 +804,7 @@ a:hover {
   padding: 0.1em 0.4em;
   font-size: 0.85rem;
   opacity: 0.7;
-  margin: 0 0.3em;
+  margin: 0 0.3em 0 0;
 }
 
 .terminal-quote {
@@ -807,8 +813,8 @@ a:hover {
   padding-left: 1rem;
   border-left: 3px solid var(--accent-violet);
   margin-bottom: 0.75rem;
-  white-space: nowrap;
   line-height: 1.6;
+  text-wrap: balance;
   opacity: 0;
   animation: heroRowIn 0.78s cubic-bezier(0.22, 1, 0.36, 1) 0.85s forwards;
 }
@@ -868,8 +874,8 @@ a:hover {
 }
 
 .hero-site-btn .site-icon {
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
   color: inherit;
   flex-shrink: 0;
 }
@@ -1237,7 +1243,7 @@ a:hover {
   border: 1px solid transparent; /* No pre-drawn outline! */
   color: #ffffff;
   font-family: inherit;
-  font-size: 0.95rem;
+  font-size: 0.92rem;
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
@@ -1341,7 +1347,27 @@ a:hover {
 }
 
 
-/* === Works (Showcase Grid) === */
+/* === Works Page & Showcase Grid === */
+.works-page {
+  padding-top: calc(var(--nav-height) + 2.75rem);
+  padding-bottom: 2rem;
+}
+
+.works-page-header {
+  margin-bottom: 1.75rem;
+}
+
+.works-page-title {
+  margin-bottom: 0.55rem;
+}
+
+.works-page-subtitle {
+  font-size: 0.9rem;
+  line-height: 1.65;
+  color: var(--text-secondary);
+  max-width: 42rem;
+}
+
 .featured-projects {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -1400,7 +1426,7 @@ a:hover {
   position: relative;
   z-index: 1;
   margin-top: auto;
-  padding: 1.25rem 1.5rem 1.5rem;
+  padding: 1rem 1.25rem 1.2rem;
 }
 
 .featured-card-overlay::before {
@@ -1423,12 +1449,12 @@ a:hover {
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  margin-bottom: 0.35rem;
+  margin-bottom: 0.3rem;
 }
 
 .featured-card-title {
   font-family: var(--font-heading);
-  font-size: 1.25rem;
+  font-size: 1.12rem;
   font-weight: 700;
   color: #ffffff;
   line-height: 1.3;
@@ -1451,9 +1477,9 @@ a:hover {
 }
 
 .featured-card-desc {
-  font-size: 0.85rem;
+  font-size: 0.78rem;
   line-height: 1.55;
-  color: rgba(255, 255, 255, 0.65);
+  color: rgba(255, 255, 255, 0.72);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -1468,59 +1494,108 @@ a:hover {
   width: 100%;
   font-size: 1.05rem;
   line-height: 1.9;
-  color: var(--text-secondary);
+  color: #b7b0c9;
 }
 
 .about-content p {
   margin-bottom: 1.35rem;
-  text-align: justify;
-  text-justify: inter-word;
+  text-align: left;
 }
 
 .about-content p:last-child {
   margin-bottom: 0;
 }
 
-/* Inline Highlight Capsules (.link-tag) */
+/* Textured Translucent Inline Mentions (.link-tag): per-brand tint + official icon */
 .link-tag {
+  --tag-color: #38bdf8;
+  --tag-rgb: 56, 189, 248;
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.18rem 0.6rem;
-  margin: 0.1rem 0.25rem;
-  border-radius: 0.5rem;
-  background-color: rgba(var(--accent-pink-rgb), 0.12);
-  border: 1px solid rgba(var(--accent-pink-rgb), 0.28);
-  color: var(--accent-pink);
+  gap: 0.34em;
+  padding: 0.08em 0.42em 0.1em 0.48em;
+  margin: 0 0.06em;
+  border-radius: 0.4em;
+  background-color: rgba(var(--tag-rgb), 0.13);
+  box-shadow: inset 0 0 0 1px rgba(var(--tag-rgb), 0.15);
+  color: var(--tag-color);
   text-decoration: none;
-  font-size: 0.9em;
-  font-family: var(--font-mono);
-  vertical-align: baseline;
+  font-size: 0.95em;
+  font-weight: 500;
+  line-height: 1.35;
+  vertical-align: -0.04em;
   white-space: nowrap;
-  transition: background-color 0.25s cubic-bezier(0.16, 1, 0.3, 1),
-              border-color 0.25s cubic-bezier(0.16, 1, 0.3, 1),
-              color 0.25s cubic-bezier(0.16, 1, 0.3, 1),
-              box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1),
-              transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: background-color 0.22s ease,
+              box-shadow 0.22s ease,
+              color 0.22s ease,
+              transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.link-tag--windows {
+  --tag-color: #38bdf8;
+  --tag-rgb: 0, 164, 239;
+}
+
+.link-tag--linux {
+  --tag-color: #fbbf24;
+  --tag-rgb: 245, 183, 0;
+}
+
+.link-tag--ts {
+  --tag-color: #60a5fa;
+  --tag-rgb: 49, 120, 198;
+}
+
+.link-tag--python {
+  --tag-color: #fde047;
+  --tag-rgb: 234, 179, 8;
+}
+
+.link-tag--agent {
+  --tag-color: #c4b5fd;
+  --tag-rgb: 167, 139, 250;
+}
+
+.link-tag--blog {
+  --tag-color: #22d3ee;
+  --tag-rgb: 6, 182, 212;
+}
+
+.link-tag--guitar {
+  --tag-color: #f9a8d4;
+  --tag-rgb: 244, 114, 182;
+}
+
+.link-tag--cs2 {
+  --tag-color: #fb923c;
+  --tag-rgb: 243, 156, 18;
+}
+
+.link-tag--mc {
+  --tag-color: #4ade80;
+  --tag-rgb: 82, 165, 53;
 }
 
 .link-tag:hover {
-  background-color: rgba(var(--accent-pink-rgb), 0.22);
-  border-color: rgba(var(--accent-pink-rgb), 0.5);
+  background-color: rgba(var(--tag-rgb), 0.22);
+  box-shadow: inset 0 0 0 1px rgba(var(--tag-rgb), 0.36),
+              0 4px 14px rgba(var(--tag-rgb), 0.16);
   color: #ffffff;
-  box-shadow: 0 0 14px rgba(var(--accent-pink-rgb), 0.35);
   transform: translateY(-1px);
 }
 
-.link-tag svg {
-  width: 1.15em;
-  height: 1.15em;
+.link-tag .link-tag-icon {
+  width: 1.05em;
+  height: 1.05em;
   flex-shrink: 0;
-  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  display: inline-block;
+  object-fit: contain;
+  border-radius: 0.18em;
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.link-tag:hover svg {
-  transform: scale(1.18);
+.link-tag:hover .link-tag-icon {
+  transform: scale(1.1);
 }
 
 /* === Bottom Ambient Horizon Glow (Full-Viewport Bloom) === */
@@ -1544,7 +1619,7 @@ a:hover {
   position: relative;
   z-index: 2;
   padding: 5.5rem 0 3.5rem;
-  margin-top: 5rem;
+  margin-top: 4rem;
   overflow: hidden;
   background:
     radial-gradient(ellipse 120% 80% at 25% 100%, rgba(var(--accent-pink-rgb), 0.22), transparent 52%),
@@ -1617,7 +1692,7 @@ a:hover {
   border: 1px solid transparent; /* No pre-drawn outline! */
   background-color: rgba(255, 255, 255, 0.06);
   font-family: var(--font-mono);
-  font-size: 0.88rem;
+  font-size: 0.86rem;
   font-weight: 500;
   letter-spacing: 0.02em;
   text-decoration: none;
@@ -1949,13 +2024,26 @@ a:hover {
   }
 
   :root {
-    --section-padding: 50px 0;
+    --section-py: 50px;
     --nav-height: 60px;
   }
 
   .section {
     padding-left: 1rem;
     padding-right: 1rem;
+  }
+
+  .works-page {
+    padding-top: calc(var(--nav-height) + 2rem);
+    padding-bottom: 1.5rem;
+  }
+
+  .works-page-header {
+    margin-bottom: 1.25rem;
+  }
+
+  .works-page-subtitle {
+    font-size: 0.9rem;
   }
 
   .nav-capsule .nav-links {
@@ -2107,8 +2195,8 @@ a:hover {
   }
 
   .link-tag {
-    padding: 0.12rem 0.45rem;
-    font-size: 0.85em;
+    padding: 0.06em 0.36em 0.08em 0.42em;
+    font-size: 0.92em;
   }
 
   /* Works mobile */
@@ -2130,7 +2218,7 @@ a:hover {
   }
 
   .featured-card-desc {
-    font-size: 0.8rem;
+    font-size: 0.82rem;
   }
 
   /* Footer mobile */
@@ -2802,20 +2890,37 @@ html.ink-mode .scroll-indicator {
 }
 
 /* --- About --- */
-html.ink-mode .link-tag {
-  background-color: rgba(155, 74, 82, 0.07);
-  border-color: rgba(155, 74, 82, 0.24);
-  color: var(--ink-rose-deep);
+html.ink-mode .about-content {
+  color: var(--ink-graphite-soft);
 }
 
+html.ink-mode .link-tag {
+  background-color: rgba(var(--tag-rgb), 0.10);
+  box-shadow: inset 0 0 0 1px rgba(var(--tag-rgb), 0.20);
+  color: var(--tag-color);
+}
+
+html.ink-mode .link-tag--windows { --tag-color: #0369a1; --tag-rgb: 3, 105, 161; }
+html.ink-mode .link-tag--linux   { --tag-color: #92400e; --tag-rgb: 146, 64, 14; }
+html.ink-mode .link-tag--ts      { --tag-color: #1d4ed8; --tag-rgb: 29, 78, 216; }
+html.ink-mode .link-tag--python  { --tag-color: #a16207; --tag-rgb: 161, 98, 7; }
+html.ink-mode .link-tag--agent   { --tag-color: #6d28d9; --tag-rgb: 109, 40, 217; }
+html.ink-mode .link-tag--blog    { --tag-color: #0e7490; --tag-rgb: 14, 116, 144; }
+html.ink-mode .link-tag--guitar  { --tag-color: var(--ink-rose-deep); --tag-rgb: 155, 74, 82; }
+html.ink-mode .link-tag--cs2     { --tag-color: #c2410c; --tag-rgb: 194, 65, 12; }
+html.ink-mode .link-tag--mc      { --tag-color: #15803d; --tag-rgb: 21, 128, 61; }
+
 html.ink-mode .link-tag:hover {
-  background-color: rgba(155, 74, 82, 0.13);
-  border-color: rgba(125, 54, 62, 0.5);
-  color: var(--ink-rose-deep);
-  box-shadow: 0 2px 8px rgba(125, 54, 62, 0.1);
+  background-color: rgba(var(--tag-rgb), 0.17);
+  box-shadow: inset 0 0 0 1px rgba(var(--tag-rgb), 0.36);
+  color: var(--tag-color);
 }
 
 /* --- Works --- */
+html.ink-mode .works-page-title {
+  margin-bottom: 1rem;
+}
+
 html.ink-mode .featured-card {
   background-color: rgba(255, 252, 246, 0.55);
   border-color: rgba(125, 54, 62, 0.14);

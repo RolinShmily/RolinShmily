@@ -28,6 +28,14 @@ export interface I18nDictionary {
   about: {
     title: string;
     p1_pre: string;
+    p1_win: string;
+    p1_os_sep: string;
+    p1_linux: string;
+    p1_mid1: string;
+    p1_ts: string;
+    p1_lang_sep: string;
+    p1_py: string;
+    p1_mid2: string;
     p1_tool: string;
     p1_post: string;
     p2_pre: string;
@@ -43,6 +51,7 @@ export interface I18nDictionary {
   };
   works: {
     title: string;
+    subtitle: string;
     projects: Record<string, ProjectTranslation>;
   };
   socials: Record<string, string>;

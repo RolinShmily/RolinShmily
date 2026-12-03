@@ -1,8 +1,10 @@
 import React, { useEffect, useRef } from "react";
+import { useLocation } from "react-router";
 import { prefersReducedMotion } from "../utils/motion";
 import { InkLandscape } from "./InkLandscape";
 
 export const BackgroundEffects: React.FC = () => {
+  const { pathname } = useLocation();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const gridOverlayRef = useRef<HTMLDivElement | null>(null);
   const topHighlightRef = useRef<HTMLDivElement | null>(null);
@@ -128,6 +130,8 @@ export const BackgroundEffects: React.FC = () => {
   useEffect(() => {
     let ticking = false;
 
+    const isHome = pathname === "/";
+
     const onScroll = () => {
       if (ticking) return;
       ticking = true;
@@ -137,15 +141,25 @@ export const BackgroundEffects: React.FC = () => {
         const heroH = window.innerHeight;
         const progress = Math.min(scrollY / heroH, 1);
 
-        if (gridOverlayRef.current) {
-          gridOverlayRef.current.style.opacity = String(Math.max(1 - progress * 2, 0.3));
-        }
+        if (isHome) {
+          if (gridOverlayRef.current) {
+            gridOverlayRef.current.style.opacity = String(Math.max(1 - progress * 2, 0.3));
+          }
 
-        document.body.style.setProperty("--glow-opacity", String(Math.max(1 - progress * 2, 0)));
+          document.body.style.setProperty("--glow-opacity", String(Math.max(1 - progress * 2, 0)));
 
-        if (topHighlightRef.current) {
-          const hlProgress = Math.min(Math.max((progress - 0.3) / 0.4, 0), 1);
-          topHighlightRef.current.style.opacity = String(hlProgress);
+          if (topHighlightRef.current) {
+            const hlProgress = Math.min(Math.max((progress - 0.3) / 0.4, 0), 1);
+            topHighlightRef.current.style.opacity = String(hlProgress);
+          }
+        } else {
+          if (gridOverlayRef.current) {
+            gridOverlayRef.current.style.opacity = "0.35";
+          }
+          document.body.style.setProperty("--glow-opacity", "0");
+          if (topHighlightRef.current) {
+            topHighlightRef.current.style.opacity = "0.75";
+          }
         }
 
         if (bottomGlowRef.current) {
@@ -162,6 +176,8 @@ export const BackgroundEffects: React.FC = () => {
             } else {
               bottomGlowRef.current.style.opacity = "0";
             }
+          } else {
+            bottomGlowRef.current.style.opacity = "0";
           }
         }
 
@@ -170,12 +186,14 @@ export const BackgroundEffects: React.FC = () => {
     };
 
     window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
     onScroll();
 
     return () => {
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
     };
-  }, []);
+  }, [pathname]);
 
   return (
     <>
