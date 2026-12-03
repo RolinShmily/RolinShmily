@@ -41,27 +41,27 @@ export const zh: I18nDictionary = {
     projects: {
       "pi-kit": {
         title: "pi-kit",
-        description: "为 Pi Coding Agent 打造的模块化扩展、提示词模板与技能包生态 (@rol1n/pi-kit)",
+        description: "面向 Pi Coding Agent、可按需加载的扩展、提示词模板与技能合集 (@rol1n/pi-kit)",
       },
       "srp-blog": {
         title: "SrP-BloG",
-        description: "记录 Linux、DevOps、网络工程与全栈实战指南的个人技术博客",
+        description: "记录 Linux、DevOps、网络工程与 Web 开发实战指南的个人技术博客",
       },
       "srp-cfg": {
         title: "SrP-CFG_ForCS2",
-        description: "模块化 CS2 配置运行库、桌面安装器与交互式配置知识库",
+        description: "模块化 CS2 配置套件、Windows Qt 6 桌面工作台与可检索的 CS2 控制台指令中心",
       },
       "sekiro-mod-manager": {
         title: "Sekiro Mod Manager",
         description: "基于 NTFS 零拷贝硬链接的只狼 Mod 部署、冲突解决与便携式整合包管理器",
       },
-      "srp-img": {
-        title: "SrP-IMG",
-        description: "基于 Cloudflare Workers/Pages 的全功能多分类随机图 API 与现代瀑布流画廊",
+      "imgroll": {
+        title: "imgroll",
+        description: "基于 Cloudflare Workers 的无服务器多分类随机图片 API 与自适应瀑布流画廊",
       },
       "porter-workflow": {
         title: "porter-workflow",
-        description: "计划优先的双语视频本地化工作流 — 离线/API 语音识别、LLM 翻译与硬件加速 FFmpeg 压制，提供 Python API、WebUI 与 Agent Skill",
+        description: "计划优先的视频本地化：离线/API ASR、免 Key/LLM 翻译与 FFmpeg 硬字幕（Python API / WebUI / Agent Skill）",
       },
       "20-fruit-recognition": {
         title: "20-Fruit_Recognition_System",

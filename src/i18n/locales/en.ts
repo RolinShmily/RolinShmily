@@ -41,7 +41,7 @@ export const en: I18nDictionary = {
     projects: {
       "pi-kit": {
         title: "pi-kit",
-        description: "Modular extensions, prompt templates & skills for Pi Coding Agent (@rol1n/pi-kit)",
+        description: "Selectable extensions, prompt templates & skills for Pi Coding Agent (@rol1n/pi-kit)",
       },
       "srp-blog": {
         title: "SrP-BloG",
@@ -49,19 +49,19 @@ export const en: I18nDictionary = {
       },
       "srp-cfg": {
         title: "SrP-CFG_ForCS2",
-        description: "Modular CS2 CFG Runtime, Desktop Installer & Searchable Knowledge Base",
+        description: "Modular CS2 CFG suite, Windows Qt 6 desktop workbench & searchable CS2 console reference",
       },
       "sekiro-mod-manager": {
         title: "Sekiro Mod Manager",
         description: "Zero-copy NTFS mod deployment, conflict resolution & portable mod packs for Sekiro",
       },
-      "srp-img": {
-        title: "SrP-IMG",
-        description: "Full-featured multi-category random image API & modern waterfall gallery on Cloudflare Pages/Workers",
+      "imgroll": {
+        title: "imgroll",
+        description: "Serverless multi-category random image API & adaptive waterfall gallery on Cloudflare Workers",
       },
       "porter-workflow": {
         title: "porter-workflow",
-        description: "Plan-first bilingual video localization — offline/API ASR, LLM translation & hardware-accelerated FFmpeg hardsub, with Python API, WebUI & Agent Skill",
+        description: "Plan-first video localization: local/API ASR, key-free/LLM translation & FFmpeg hardsub (Python, WebUI & Skill)",
       },
       "20-fruit-recognition": {
         title: "20-Fruit_Recognition_System",
