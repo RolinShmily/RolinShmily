@@ -1,26 +1,18 @@
 import React from "react";
 import { Hero } from "../components/Hero";
 import { About } from "../components/About";
+import { Works } from "../components/Works";
 
 interface HomePageProps {
   onOpenWeChat: (el: HTMLElement) => void;
-  avatarInk: boolean;
-  onAvatarSideChange: (side: "front" | "back") => void;
 }
 
-export const HomePage: React.FC<HomePageProps> = ({
-  onOpenWeChat,
-  avatarInk,
-  onAvatarSideChange,
-}) => {
+export const HomePage: React.FC<HomePageProps> = ({ onOpenWeChat }) => {
   return (
     <>
-      <Hero
-        onOpenWeChat={onOpenWeChat}
-        avatarInk={avatarInk}
-        onAvatarSideChange={onAvatarSideChange}
-      />
+      <Hero onOpenWeChat={onOpenWeChat} />
       <About />
+      <Works />
     </>
   );
 };

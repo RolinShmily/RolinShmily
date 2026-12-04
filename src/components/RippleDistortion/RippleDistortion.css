@@ -1,0 +1,29 @@
+/*
+ * RippleDistortion — ported from React Bits (https://www.reactbits.dev/c/animations/ripple-distortion)
+ * Copyright (c) 2026 David Haz — MIT + Commons Clause License Condition v1.0.
+ * See THIRD_PARTY_NOTICES.md.
+ */
+.ripple-distortion {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+}
+
+.ripple-distortion canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.ripple-distortion[data-fallback='true'] {
+  background-size: cover;
+  background-position: center;
+  filter: grayscale(1) brightness(0.6);
+}
+
+.ripple-distortion[data-fallback='true'] canvas {
+  display: none;
+}
+

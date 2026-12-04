@@ -1,115 +1,127 @@
-import React from "react";
+import React, { Fragment, forwardRef, lazy, Suspense } from "react";
 import { useI18n } from "../i18n/context";
+import { SectionBackground } from "./SectionBackground";
+import ScrollReveal from "./ScrollReveal/ScrollReveal";
+import { useMediaQuery } from "../hooks/useMediaQuery";
+import { ABOUT_LINKS } from "../data/aboutLinks";
+import { ABOUT_ICONS } from "../data/aboutIcons";
+import type { AboutLinkKey } from "../i18n/types";
 
-interface InlineTagProps {
-  href: string;
-  title: string;
-  label: string;
-  icon: string;
-  variant: string;
-}
+const TechText = lazy(() => import("./TechText/TechText"));
 
-const InlineTag: React.FC<InlineTagProps> = ({ href, title, label, icon, variant }) => (
-  <a
-    href={href}
-    target="_blank"
-    rel="noopener noreferrer"
-    className={`link-tag link-tag--${variant}`}
-    title={title}
-  >
-    <span>{label}</span>
-    <img src={icon} alt="" className="link-tag-icon" aria-hidden="true" loading="lazy" />
-  </a>
-);
+/**
+ * Natural running paragraphs (antfu.me style) with inline icon+label links.
+ * Links are neutral — no brand theme colours — and reveal word-by-word via
+ * ScrollReveal (rise + blur).
+ */
 
-export const About: React.FC = () => {
+/* eslint-disable react/display-name */
+const AboutLink = forwardRef<HTMLAnchorElement, { id: AboutLinkKey }>(({ id }, ref) => {
   const { t } = useI18n();
+  const def = ABOUT_LINKS[id];
+  const Icon = ABOUT_ICONS[id];
 
   return (
-    <section id="about" className="section">
-      <h2 className="section-title reveal">{t.about.title}</h2>
-      <div id="about-content" className="about-content reveal">
-        <p>
-          {t.about.p1_pre}
-          <InlineTag
-            href="https://www.microsoft.com/windows"
-            title="Windows"
-            label={t.about.p1_win}
-            icon="/assets/icons/about/windows.svg"
-            variant="windows"
-          />
-          {t.about.p1_os_sep}
-          <InlineTag
-            href="https://www.kernel.org/"
-            title="Linux"
-            label={t.about.p1_linux}
-            icon="/assets/icons/about/linux.svg"
-            variant="linux"
-          />
-          {t.about.p1_mid1}
-          <InlineTag
-            href="https://www.typescriptlang.org/"
-            title="TypeScript"
-            label={t.about.p1_ts}
-            icon="/assets/icons/about/typescript.svg"
-            variant="ts"
-          />
-          {t.about.p1_lang_sep}
-          <InlineTag
-            href="https://www.python.org/"
-            title="Python"
-            label={t.about.p1_py}
-            icon="/assets/icons/about/python.svg"
-            variant="python"
-          />
-          {t.about.p1_mid2}
-          <InlineTag
-            href="https://github.com/RolinShmily/pi-kit"
-            title="pi-kit on GitHub"
-            label={t.about.p1_tool}
-            icon="/assets/icons/about/pi-coding-agent.svg"
-            variant="agent"
-          />
-          {t.about.p1_post}
-        </p>
-        <p>
-          {t.about.p2_pre}
-          <InlineTag
-            href="https://blog.srprolin.com"
-            title="SrP-BloG"
-            label={t.about.p2_blog}
-            icon="/assets/icons/about/srp-blog.png"
-            variant="blog"
-          />
-          {t.about.p2_mid1}
-          <InlineTag
-            href="https://www.bilibili.com/video/BV1kzwpeaE4h"
-            title="Guitar on Bilibili"
-            label={t.about.p2_guitar}
-            icon="/assets/icons/about/guitar.svg"
-            variant="guitar"
-          />
-          {t.about.p2_mid2}
-          <InlineTag
-            href="https://www.bilibili.com/video/BV1UMB6BXEYj"
-            title="CS2 Highlights on Bilibili"
-            label={t.about.p2_cs2}
-            icon="/assets/icons/about/cs2.svg"
-            variant="cs2"
-          />
-          {t.about.p2_mid3}
-          <InlineTag
-            href="https://www.bilibili.com/video/BV14xtAzgEiQ"
-            title="Minecraft on Bilibili"
-            label={t.about.p2_mc}
-            icon="/assets/icons/about/minecraft.svg"
-            variant="mc"
-          />
-          {t.about.p2_post}
-        </p>
-        <p>
-          {t.about.p3}
-        </p>
+    <a
+      ref={ref}
+      href={def.href}
+      target="_blank"
+      rel="noopener noreferrer"
+      title={def.title}
+      className="about-link"
+      data-link={id}
+    >
+      <span className="about-link__icon" aria-hidden="true">
+        {Icon ? <Icon width={15} height={15} /> : null}
+      </span>
+      <span className="about-link__label">{t.about.linkLabels[id]}</span>
+      <span className="sr-only"> (opens in a new tab)</span>
+    </a>
+  );
+});
+/* eslint-enable react/display-name */
+
+const LINK_TOKEN = /\{\{(\w+)\}\}/g;
+
+/** Split narrative text on `{{token}}` placeholders, threading inline links through. */
+function renderNarrative(text: string, keyPrefix: string) {
+  const parts = text.split(LINK_TOKEN);
+  const nodes: React.ReactNode[] = [];
+
+  parts.forEach((part, index) => {
+    if (index % 2 === 0) {
+      if (part) nodes.push(<Fragment key={`${keyPrefix}-t-${index}`}>{part}</Fragment>);
+    } else {
+      const id = part as AboutLinkKey;
+      if (id in ABOUT_LINKS) {
+        nodes.push(<AboutLink key={`${keyPrefix}-l-${index}`} id={id} />);
+      } else {
+        nodes.push(<span key={`${keyPrefix}-l-${index}`} className="about-link--missing">{`{{${part}}}`}</span>);
+      }
+    }
+  });
+
+  return nodes;
+}
+
+/**
+ * The SectionBackground renders behind the whole section. The narrative is a
+ * simple running column of paragraphs, each wrapped in ScrollReveal so the
+ * words rise + unblur as they scroll in.
+ */
+export const About: React.FC = () => {
+  const { t } = useI18n();
+  const wide = useMediaQuery("(min-width: 901px)");
+  const compact = useMediaQuery("(max-width: 700px)");
+
+  return (
+    <section id="about" className="snap-section section about-section" aria-labelledby="about-title">
+      <SectionBackground variant="hero-rays" />
+
+      <div className="about-frame">
+        <header className="about-head">
+          <h2 id="about-title" className="section-title about-title">
+            <Suspense fallback={<span className="about-title-fallback">{t.about.title}</span>}>
+              <TechText
+                text={t.about.title}
+                fontFamily={'"Inter Variable", system-ui, sans-serif'}
+                fontWeight={700}
+                fontSize={compact ? 64 : 132}
+                letterSpacing={-0.04}
+                color="#f4f4f5"
+                accentColor="#f75c7e"
+                align="left"
+                reach={220}
+                softness={0.75}
+                dashLength={5}
+                dashGap={4}
+                strokeWidth={1.4}
+                lineStyle="dashed"
+                reveal="letter"
+                specks={12}
+                selection={false}
+                labels={false}
+                draggable={wide}
+                bounce={0.45}
+                sweep
+                speed={1}
+                clickKick
+                intro="type"
+                introDuration={1.6}
+              />
+            </Suspense>
+          </h2>
+        </header>
+
+        <div className="about-narrative">
+          {t.about.narrative.map((paragraph, index) => (
+            <div key={index} className="about-narrative__p">
+              <ScrollReveal splitBy="words" effect="rise" enableBlur stagger={0.045} duration={0.85} baseOpacity={0.08}>
+                {renderNarrative(paragraph, `p${index}`)}
+              </ScrollReveal>
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );

@@ -24,16 +24,16 @@
     "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
-    "@types/three": "^0.187.0",
     "@vitejs/plugin-react": "^6.2.1",
     "esbuild": "^0.28.2",
     "tailwindcss": "^4.3.4",
-    "three": "0.169.0",
     "typescript": "^7.0.2",
     "vite": "^8.3.5",
     "wrangler": "^4.14.0"
   },
   "dependencies": {
+    "@fontsource/great-vibes": "^5.3.0",
+    "ogl": "^1.0.11",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router": "^8.5.3"

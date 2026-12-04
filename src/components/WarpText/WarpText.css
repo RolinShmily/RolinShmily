@@ -1,0 +1,34 @@
+/*
+ * WarpText — ported from React Bits (https://www.reactbits.dev/text-animations/warp-text)
+ * Copyright (c) 2026 David Haz — MIT + Commons Clause License Condition v1.0.
+ * See THIRD_PARTY_NOTICES.md.
+ */
+.warp-text {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-height: 220px;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: inherit;
+}
+
+.warp-text canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.warp-text__fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 7%;
+  text-align: center;
+  white-space: pre-line;
+}
+

@@ -1,0 +1,50 @@
+/* MaskedText — brand mesh painted through real glyphs. */
+
+.masked-text {
+  display: inline-block;
+  color: var(--mask-color, #f4f4f5);
+  background-image: var(--mask-mesh);
+  background-size: 220% 220%;
+  background-position: 0% 50%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: masked-text-flow 10s ease-in-out infinite;
+  animation-delay: var(--mask-delay, 0s);
+  transition: filter 0.35s ease;
+}
+
+@keyframes masked-text-flow {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+@supports not ((-webkit-background-clip: text) or (background-clip: text)) {
+  .masked-text {
+    color: var(--mask-color, #f4f4f5);
+    -webkit-text-fill-color: currentColor;
+    background: none;
+    animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .masked-text {
+    color: CanvasText;
+    -webkit-text-fill-color: CanvasText;
+    background: none;
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .masked-text {
+    animation: none;
+    background-position: 50% 50%;
+  }
+}

@@ -1,14 +1,28 @@
-import React, { useState, useEffect } from "react";
-import { BrandCanvas } from "./BrandCanvas";
-import { SOCIAL_LINKS } from "../data/socials";
+import React, { Suspense, lazy, useState, useEffect } from "react";
+import { SectionBackground } from "./SectionBackground";
+import { SpecularButton } from "./SpecularButton";
+import { DeferredStage } from "./DeferredStage";
+import { GlassSurface } from "./GlassSurface/GlassSurface";
+import SlingButton from "./SlingButton/SlingButton";
+import { SOCIAL_LINKS, socialBrand } from "../data/socials";
 import { useI18n } from "../i18n/context";
+import { useReducedMotion } from "../hooks/useReducedMotion";
+import { useMediaQuery } from "../hooks/useMediaQuery";
+
+const WarpText = lazy(() => import("./WarpText/WarpText"));
+const RippleDistortion = lazy(() => import("./RippleDistortion/RippleDistortion"));
 
 interface FooterProps {
-  onOpenWeChat: (el: HTMLElement) => void;
+  onOpenWeChat: (el?: HTMLElement) => void;
 }
+
+const SIGNATURE_TEXT = "RoL1n_SrP";
+const OWNER_NAME = "RoL1n_SrP";
 
 export const Footer: React.FC<FooterProps> = ({ onOpenWeChat }) => {
   const { t } = useI18n();
+  const reducedMotion = useReducedMotion();
+  const wide = useMediaQuery("(min-width: 901px)");
   const [showBackToTop, setShowBackToTop] = useState(false);
 
   useEffect(() => {
@@ -35,98 +49,194 @@ export const Footer: React.FC<FooterProps> = ({ onOpenWeChat }) => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  return (
-    <footer id="footer">
-      <div className="footer-glow" aria-hidden="true" />
+  const staticSignature = (
+    <span className="signature signature--static" aria-hidden="true">
+      {SIGNATURE_TEXT}
+    </span>
+  );
 
-      {/* Expanded Social Network & Contact Tags */}
+  return (
+    <footer id="footer" className="snap-section section connect-section">
+      <SectionBackground variant="spotlight" />
+
+      {!reducedMotion && wide && (
+        <DeferredStage className="footer-ripple">
+          <Suspense fallback={null}>
+            <RippleDistortion
+              src="/assets/avatars/avatar-back-sketch.webp"
+              grayscale
+              tint="#f75c7e"
+              tintAmount={0.3}
+              glint={0.5}
+              brushSize={180}
+              strength={0.16}
+              swirl={0.8}
+              rings={4}
+              trigger="both"
+              quality="medium"
+              focusY={0.96}
+              className="footer-ripple__canvas"
+            />
+          </Suspense>
+        </DeferredStage>
+      )}
+
+      {/* Flat connect: social capsules -> get in touch -> signature. */}
       <div className="footer-connect reveal">
         <div className="footer-social-tags">
           {SOCIAL_LINKS.map((link) => {
             const label = t.socials[link.id] || link.label;
+            const brand = socialBrand(link.id);
             const className = `footer-social-tag social-${link.id}`;
+            const glassStyle = {
+              "--brand-color": brand.color,
+              "--brand-glow": brand.glow,
+            } as React.CSSProperties;
+            const chip = (
+              <span
+                className="footer-social-tag__icon"
+                style={{ backgroundImage: brand.gradient, boxShadow: `0 0 14px ${brand.glow}` }}
+                aria-hidden="true"
+              >
+                <svg width="13" height="13">
+                  <use href={link.iconHref} />
+                </svg>
+              </span>
+            );
+
             if (link.action === "wechat") {
               return (
-                <button
+                <GlassSurface
                   key={link.id}
-                  type="button"
                   className={className}
-                  onClick={(e) => onOpenWeChat(e.currentTarget)}
+                  style={glassStyle}
+                  role="button"
+                  tabIndex={0}
+                  borderRadius={999}
+                  backgroundOpacity={0.12}
+                  redOffset={0}
+                  greenOffset={9}
+                  blueOffset={18}
                   title={label}
+                  ariaLabel={label}
+                  ariaHaspopup="dialog"
+                  onClick={() => onOpenWeChat(undefined)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      onOpenWeChat(undefined);
+                    }
+                  }}
                 >
-                  <svg width="18" height="18">
-                    <use href={link.iconHref} />
-                  </svg>
-                  <span>{label}</span>
-                </button>
+                  {chip}
+                  <span className="footer-social-tag__label">{label}</span>
+                </GlassSurface>
               );
             }
 
             return (
-              <a
+              <GlassSurface
                 key={link.id}
                 href={link.url}
                 className={className}
+                style={glassStyle}
+                borderRadius={999}
+                backgroundOpacity={0.12}
+                redOffset={0}
+                greenOffset={9}
+                blueOffset={18}
                 target="_blank"
                 rel="noopener noreferrer"
                 title={label}
+                ariaLabel={label}
               >
-                <svg width="18" height="18">
-                  <use href={link.iconHref} />
-                </svg>
-                <span>{label}</span>
-              </a>
+                {chip}
+                <span className="footer-social-tag__label">{label}</span>
+              </GlassSurface>
             );
           })}
         </div>
 
-        <div className="footer-cta-box">
-          <a
-            className="hero-action-pill hero-action-cta"
+        <div className="footer-cta-box reveal" data-reveal-delay="120">
+          <SpecularButton
             href="mailto:contact@srprolin.com"
+            variant="cta"
+            className="footer-contact-cta"
             title={t.hero.actions.contact}
-            aria-label={t.hero.actions.contact}
           >
+            <svg width="18" height="18" fill="currentColor" aria-hidden="true">
+              <use href="#icon-envelope" />
+            </svg>
             <span>{t.hero.actions.contact}</span>
-            <span className="pill-mail-wrap">
-              <svg className="pill-mail" width="18" height="18">
-                <use href="#icon-envelope" />
-              </svg>
-            </span>
-          </a>
+          </SpecularButton>
         </div>
       </div>
 
-      <div className="footer-brand reveal">
-        <BrandCanvas />
+      {/* Handwritten signature rendered as a WebGL warp field, loaded lazily. */}
+      <div className="footer-brand">
+        {reducedMotion ? (
+          staticSignature
+        ) : (
+          <DeferredStage className="signature-wrap">
+            <Suspense fallback={staticSignature}>
+              <WarpText
+                className="signature"
+                text={SIGNATURE_TEXT}
+                color="#f4f4f5"
+                fontFamily={'"Great Vibes", "Inter Variable", cursive'}
+                warpStrength={0.06}
+                warpScale={1.6}
+                speed={0.45}
+                pointerInfluence={0.4}
+                pointerStrength={0.35}
+                refraction={0.02}
+                chromatic={0.12}
+                ripple
+                clickRipple
+                idleDrift={0.18}
+                lens="bulge"
+                intro
+              />
+            </Suspense>
+          </DeferredStage>
+        )}
       </div>
 
       <div className="footer-inner">
         <p className="footer-text reveal">
           Copyright &copy; 2024-2026{" "}
           <a href="https://github.com/RolinShmily" target="_blank" rel="noopener noreferrer">
-            RoL1n_SrP
+            {OWNER_NAME}
           </a>{" "}
           &middot;{" "}
           <a href="https://github.com/RolinShmily/RolinShmily" target="_blank" rel="noopener noreferrer">
             {t.footer.source}
           </a>
         </p>
-        <p className="footer-counter reveal">
-          <img src="https://count.getloli.com/@RolinShmily" alt="Visitor Counter" />
-        </p>
       </div>
 
-      <button
-        className={`back-to-top ${showBackToTop ? "visible" : ""}`}
-        id="back-to-top"
-        aria-label="Back to top"
-        onClick={scrollToTop}
-      >
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
-          <path d="M7.41 15.41L12 10.83l4.59 4.58L18 14l-6-6-6 6z" />
-        </svg>
-      </button>
+      <div className={`back-to-top ${showBackToTop ? "visible" : ""}`} id="back-to-top" aria-hidden={!showBackToTop}>
+        <SlingButton
+          onSend={scrollToTop}
+          ariaLabel="Back to top"
+          size={52}
+          padColor="rgba(16, 16, 20, 0.82)"
+          iconColor="#f4f4f5"
+          accentColor="#f75c7e"
+          wellColor="rgba(255, 255, 255, 0.07)"
+          bandColor="rgba(255, 255, 255, 0.28)"
+          armAt={46}
+          maxPull={150}
+          particles={10}
+          spread={70}
+          tapSends
+        >
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
+            <path d="M12 19V5" />
+            <path d="M5 12l7-7 7 7" />
+          </svg>
+        </SlingButton>
+      </div>
     </footer>
   );
 };

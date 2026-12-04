@@ -1,0 +1,30 @@
+.sr-reveal {
+  display: inline;
+}
+
+.sr-reveal__inner {
+  display: inline;
+}
+
+.sr-reveal__piece {
+  display: inline-block;
+  white-space: pre-wrap;
+  will-change: opacity, filter, transform;
+}
+
+.sr-reveal__space {
+  display: inline;
+}
+
+.sr-reveal__piece::selection {
+  background: var(--sr-highlight, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sr-reveal__piece {
+    opacity: 1 !important;
+    filter: none !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}

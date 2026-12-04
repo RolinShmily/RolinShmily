@@ -1,32 +1,21 @@
 import React, { useEffect, useState, useCallback } from "react";
 import { Navigate, Outlet, Route, Routes, useLocation } from "react-router";
 import { SvgSprite } from "./components/SvgSprite";
-import { BackgroundEffects } from "./components/BackgroundEffects";
 import { Navbar } from "./components/Navbar";
 import { Footer } from "./components/Footer";
+import { ScrollFX } from "./components/ScrollFX";
 import { WeChatPopover } from "./components/WeChatPopover";
-import { InkReveal } from "./components/InkReveal";
 import { useScrollReveal } from "./hooks/useScrollReveal";
-import { useI18n } from "./i18n/context";
+import { resolveSectionId, scrollToSection } from "./utils/scroll";
 import { HomePage } from "./pages/HomePage";
-import { WorksPage } from "./pages/WorksPage";
 
 interface SiteLayoutProps {
   onOpenWeChat: (el?: HTMLElement) => void;
   wechatAnchor: HTMLElement | null;
   onCloseWeChat: () => void;
-  inkTarget: boolean;
-  onThemeApplied: (isInk: boolean) => void;
 }
 
-const SiteLayout: React.FC<SiteLayoutProps> = ({
-  onOpenWeChat,
-  wechatAnchor,
-  onCloseWeChat,
-  inkTarget,
-  onThemeApplied,
-}) => {
-  const { t } = useI18n();
+const SiteLayout: React.FC<SiteLayoutProps> = ({ onOpenWeChat, wechatAnchor, onCloseWeChat }) => {
   const location = useLocation();
 
   useScrollReveal(location.pathname);
@@ -36,18 +25,14 @@ const SiteLayout: React.FC<SiteLayoutProps> = ({
   }, [location.pathname, onCloseWeChat]);
 
   useEffect(() => {
-    if (location.pathname === "/works") {
-      document.title = `${t.works.title} · RoL1n_SrP`;
-    } else {
-      document.title = "RoL1n_SrP";
-    }
-  }, [location.pathname, t.works.title]);
+    document.title = "RoL1n_SrP";
+  }, []);
 
   useEffect(() => {
     if (location.hash) {
-      const id = location.hash.slice(1);
+      const id = resolveSectionId(location.hash.slice(1));
       const raf = requestAnimationFrame(() => {
-        document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+        scrollToSection(id);
       });
       return () => cancelAnimationFrame(raf);
     }
@@ -58,23 +43,19 @@ const SiteLayout: React.FC<SiteLayoutProps> = ({
   return (
     <>
       <SvgSprite />
-      <BackgroundEffects />
-      <Navbar />
+      <Navbar onOpenWeChat={onOpenWeChat} />
       <main className="page-main">
         <Outlet />
       </main>
-      {/* Persistent bottom shell from the social showcase downwards across all routes */}
       <Footer onOpenWeChat={onOpenWeChat} />
+      <ScrollFX />
       <WeChatPopover anchorEl={wechatAnchor} onClose={onCloseWeChat} />
-      <InkReveal active={inkTarget} onThemeApplied={onThemeApplied} />
     </>
   );
 };
 
 export const App: React.FC = () => {
   const [wechatAnchor, setWechatAnchor] = useState<HTMLElement | null>(null);
-  const [inkTarget, setInkTarget] = useState(false);
-  const [inkTheme, setInkTheme] = useState(false);
 
   const handleCloseWeChat = useCallback(() => {
     setWechatAnchor(null);
@@ -89,40 +70,15 @@ export const App: React.FC = () => {
     setWechatAnchor((prev) => (prev === target ? null : target));
   }, []);
 
-  const handleAvatarSideChange = useCallback((side: "front" | "back") => {
-    setInkTarget(side === "back");
-  }, []);
-
-  // The palette flips under the fog at peak density, so no element is ever
-  // caught mid-way between the dark and ink themes.
-  useEffect(() => {
-    document.documentElement.classList.toggle("ink-mode", inkTheme);
-  }, [inkTheme]);
-
   return (
     <Routes>
       <Route
         element={
-          <SiteLayout
-            onOpenWeChat={handleOpenWeChat}
-            wechatAnchor={wechatAnchor}
-            onCloseWeChat={handleCloseWeChat}
-            inkTarget={inkTarget}
-            onThemeApplied={setInkTheme}
-          />
+          <SiteLayout onOpenWeChat={handleOpenWeChat} wechatAnchor={wechatAnchor} onCloseWeChat={handleCloseWeChat} />
         }
       >
-        <Route
-          path="/"
-          element={
-            <HomePage
-              onOpenWeChat={handleOpenWeChat}
-              avatarInk={inkTheme}
-              onAvatarSideChange={handleAvatarSideChange}
-            />
-          }
-        />
-        <Route path="/works" element={<WorksPage />} />
+        <Route path="/" element={<HomePage onOpenWeChat={handleOpenWeChat} />} />
+        <Route path="/works" element={<Navigate to="/#works" replace />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

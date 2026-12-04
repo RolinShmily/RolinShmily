@@ -1,0 +1,64 @@
+.star-border {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.875rem 1.5rem;
+  border: 0;
+  border-radius: var(--sb-radius, 14px);
+  background: var(--sb-surface, #0d0d11);
+  color: var(--sb-text, #f4f4f5);
+  font: inherit;
+  font-weight: 500;
+  line-height: 1.25;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+  box-shadow:
+    inset 0 0 0 var(--sb-thickness, 1px) var(--sb-track, rgba(255, 255, 255, 0.14)),
+    0 8px 24px -16px rgba(0, 0, 0, 0.9);
+}
+
+.star-border__fx {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.star-border__content {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.star-border--brighten:hover {
+  box-shadow:
+    inset 0 0 0 var(--sb-thickness, 1px) var(--sb-track, rgba(255, 255, 255, 0.14)),
+    0 0 0 1px rgba(247, 92, 126, 0.35),
+    0 12px 32px -16px rgba(247, 92, 126, 0.5);
+  color: #ffffff;
+}
+
+.star-border:focus-visible {
+  outline: 2px solid var(--sb-track, rgba(255, 255, 255, 0.14));
+  outline-offset: 3px;
+}
+
+.star-border:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .star-border__fx {
+    /* static star was painted once; the canvas already holds it */
+  }
+}

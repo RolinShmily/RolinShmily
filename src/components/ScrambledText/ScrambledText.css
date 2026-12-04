@@ -1,0 +1,43 @@
+.scrambled-text {
+  position: relative;
+}
+
+.scrambled-text p {
+  margin: 0;
+}
+
+.scrambled-text-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.scrambled-text__word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.scrambled-text__char {
+  position: relative;
+  display: inline-block;
+  white-space: pre;
+  will-change: transform, filter, opacity;
+}
+
+.scrambled-text__sizer {
+  visibility: hidden;
+}
+
+.scrambled-text__glyph {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: pre;
+}

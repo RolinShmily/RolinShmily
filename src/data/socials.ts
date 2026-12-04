@@ -79,3 +79,66 @@ const ALL_SOCIAL_LINKS: SocialLink[] = [
 
 /** Visible social links, consumed by Hero and Footer. */
 export const SOCIAL_LINKS: SocialLink[] = ALL_SOCIAL_LINKS.filter((link) => !link.hidden);
+
+export interface SocialBrand {
+  /** Primary brand colour, used for icon chips and pill tinting. */
+  color: string;
+  /** Diagonal gradient for the glass plate behind the glyph. */
+  gradient: string;
+  /** Low-alpha halo matching the brand colour. */
+  glow: string;
+}
+
+/**
+ * Per-platform brand treatment. Glass plates keep the site's dark language,
+ * but each glyph sits on its own platform colour so the row reads at a glance.
+ */
+export const SOCIAL_BRANDS: Record<string, SocialBrand> = {
+  github: {
+    color: "#8b949e",
+    gradient: "linear-gradient(135deg, #4b4f58, #17181c)",
+    glow: "rgba(139, 148, 158, 0.32)",
+  },
+  steam: {
+    color: "#66c0f4",
+    gradient: "linear-gradient(135deg, #2a475e, #1b2838)",
+    glow: "rgba(102, 192, 244, 0.34)",
+  },
+  bilibili: {
+    color: "#fb7299",
+    gradient: "linear-gradient(135deg, #fb7299, #c94b75)",
+    glow: "rgba(251, 114, 153, 0.34)",
+  },
+  douyin: {
+    color: "#25f4ee",
+    gradient: "linear-gradient(135deg, #25f4ee, #fe2c55)",
+    glow: "rgba(254, 44, 85, 0.32)",
+  },
+  x: {
+    color: "#e7e9ea",
+    gradient: "linear-gradient(135deg, #35383d, #0f1419)",
+    glow: "rgba(231, 233, 234, 0.26)",
+  },
+  xiaoheihe: {
+    color: "#fe5238",
+    gradient: "linear-gradient(135deg, #fe5238, #a52c1b)",
+    glow: "rgba(254, 82, 56, 0.34)",
+  },
+  wechat: {
+    color: "#07c160",
+    gradient: "linear-gradient(135deg, #22d27a, #059a4c)",
+    glow: "rgba(7, 193, 96, 0.34)",
+  },
+  afdian: {
+    color: "#a98bff",
+    gradient: "linear-gradient(135deg, #a98bff, #6b4bc4)",
+    glow: "rgba(148, 108, 230, 0.34)",
+  },
+};
+
+export const socialBrand = (id: string): SocialBrand =>
+  SOCIAL_BRANDS[id] ?? {
+    color: "#f75c7e",
+    gradient: "linear-gradient(135deg, #f75c7e, #7a2d40)",
+    glow: "rgba(247, 92, 126, 0.32)",
+  };
