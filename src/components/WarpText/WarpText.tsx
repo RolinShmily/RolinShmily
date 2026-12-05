@@ -304,7 +304,7 @@ const buildTextCanvas = ({ container, width, height, dpr, props }: BuildTextCanv
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, width, height);
   ctx.textAlign = 'left';
-  ctx.textBaseline = 'middle';
+  ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = ink;
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
@@ -319,7 +319,13 @@ const buildTextCanvas = ({ container, width, height, dpr, props }: BuildTextCanv
   const maxHeight = height * 0.78;
   const widest = Math.max(...lines.map(line => measureLine(ctx, line, letterSpacing)), 1);
   const blockHeight = Math.max(lineHeight * lines.length, 1);
-  const fit = Math.min(1, maxWidth / widest, maxHeight / blockHeight);
+
+  // Fit against the real ink extent, not the line box. Script faces like Great
+  // Vibes are far taller than their line box (1.484em of ink), so scaling by
+  // lineHeight alone lets the glyphs overflow the canvas.
+  const firstPass = ctx.measureText(String(props.text || ''));
+  const inkHeight = firstPass.actualBoundingBoxAscent + firstPass.actualBoundingBoxDescent || blockHeight;
+  const fit = Math.min(1, maxWidth / widest, maxHeight / inkHeight);
 
   if (fit < 1) {
     fontSizePx *= fit;
@@ -328,8 +334,16 @@ const buildTextCanvas = ({ container, width, height, dpr, props }: BuildTextCanv
     applyFont();
   }
 
-  const startY = height / 2 - (lineHeight * (lines.length - 1)) / 2;
-  lines.forEach((line, index) => drawLine(ctx, line, width / 2, startY + index * lineHeight, letterSpacing));
+  // Re-measure at the final size, then place the baseline so the ink box — not
+  // the em box — is centred. `textBaseline = 'middle'` assumes symmetric
+  // ascenders and descenders; Great Vibes measures 80px above / 60px below the
+  // middle at 123.84px, which pushed both ends under the canvas edge.
+  const inkMetrics = ctx.measureText(String(props.text || ''));
+  const ascent = inkMetrics.actualBoundingBoxAscent || fontSizePx * 0.65;
+  const descent = inkMetrics.actualBoundingBoxDescent || fontSizePx * 0.45;
+  const baselineY = height / 2 + (ascent - descent) / 2;
+
+  lines.forEach((line, index) => drawLine(ctx, line, width / 2, baselineY + index * lineHeight, letterSpacing));
 
   return { canvas, ink };
 };

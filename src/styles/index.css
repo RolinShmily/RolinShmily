@@ -915,6 +915,17 @@ a:hover {
   transform: none;
   transition: opacity 0.45s ease;
   opacity: calc(1 - var(--hero-out, 0) * 0.55);
+  /* This column spans the whole viewport, so by default it would swallow every
+     pointer event and the halftone standee behind it would never see the
+     cursor. Make the column itself transparent to the pointer and re-enable
+     hit testing only on the elements that are actually clickable. */
+  pointer-events: none;
+}
+
+.hero-content a,
+.hero-content button,
+.hero-content [role="button"] {
+  pointer-events: auto;
 }
 
 .hero-content > * {
@@ -1045,6 +1056,13 @@ a:hover {
   letter-spacing: 0.02em;
   white-space: nowrap;
   color: #f4f4f5;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Same lift as .specular-btn--glass:hover, so the site buttons and the action
+   pills share one bounce. Only the arrow moves inside — the icon stays put. */
+.hero-site-btn:hover {
+  transform: translateY(-2px);
 }
 
 /* The liquid-glass wrapper adds its own inner padding — let the anchor control it. */
@@ -1057,13 +1075,6 @@ a:hover {
   height: 19px;
   color: var(--accent-pink);
   flex-shrink: 0;
-  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-/* The glyph leans out the same way the arrow does, so the whole button reads
-   as one gesture rather than a label with a detached arrow. */
-.hero-site-btn:hover .site-icon {
-  transform: translate(-2px, -2px) scale(1.08);
 }
 
 .hero-site-btn .site-arrow {
@@ -2348,87 +2359,15 @@ a:hover {
   }
 }
 
-.footer-social-tags {
+/* Social plates: GlassIcons with the brand-colour disc offset behind each glass
+   tile and an always-visible label under it. */
+.footer-social-icons {
   display: flex;
-  flex-wrap: wrap;
   justify-content: center;
-  align-items: center;
-  gap: 0.6rem;
-}
-
-.footer-social-tag {
-  position: relative;
-  min-width: 124px;
-  height: 48px;
-  color: rgba(244, 244, 245, 0.86);
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
-  font-weight: 500;
-  text-decoration: none;
-  cursor: pointer;
-  user-select: none;
-  isolation: isolate;
-  transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1),
-              color 0.24s ease;
-}
-
-/* The glass plate stretches its inner row to the elongated stadium capsule. */
-.footer-social-tag .glass-surface__content {
-  width: 100%;
-  padding: 0 1rem 0 0.95rem;
-  gap: 0.55rem;
-}
-
-.footer-social-tag:hover {
-  transform: translateY(-2px);
-  color: #ffffff;
-}
-
-/* Glass sweep across the capsule on hover, above the plate's own sheen. */
-.footer-social-tag::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  z-index: 2;
-  background: linear-gradient(105deg, transparent 36%, rgba(255, 255, 255, 0.18) 50%, transparent 64%);
-  transform: translateX(-120%);
-  transition: transform 0.6s ease;
-  pointer-events: none;
-}
-
-.footer-social-tag:hover::after {
-  transform: translateX(120%);
-}
-
-/* Transparent glyph: no plate, no brand fill — the brand only shows up as the
-   solid dot in the corner. */
-.footer-social-tag__icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 18px;
-  height: 18px;
-  flex: 0 0 18px;
-  color: currentColor;
-}
-
-.footer-social-tag__icon svg {
-  width: 16px;
-  height: 16px;
-}
-
-/* Brand accent: a small solid circle pinned to the top-right corner. */
-.footer-social-tag__dot {
-  position: absolute;
-  top: 7px;
-  right: 9px;
-  z-index: 3;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--brand-color, #f4f4f5);
-  pointer-events: none;
+  /* The labels are absolutely positioned 10px below each icon and contribute no
+     layout height, so the last row's labels need space reserved here — otherwise
+     the CTA below paints over them. */
+  padding-bottom: 2rem;
 }
 
 /* get in touch CTA centred under the social capsules. */
@@ -2505,7 +2444,7 @@ a:hover {
 
 .signature-wrap {
   width: min(92vw, 980px);
-  height: clamp(110px, 15vw, 180px);
+  height: clamp(120px, 17vw, 200px);
   margin: 0 auto;
   position: relative;
 }
@@ -2825,12 +2764,6 @@ a:hover {
 
   .signature-wrap {
     height: clamp(90px, 26vw, 160px);
-  }
-
-  .footer-social-tag {
-    min-width: 108px;
-    height: 44px;
-    font-size: 0.72rem;
   }
 
   .back-to-top {

@@ -7,7 +7,7 @@ export const en: I18nDictionary = {
     moments: "Moments",
     gallery: "Moments",
     works: "Works",
-    connect: "Connect",
+    connect: "Contact",
     blog: "Blog",
     resume: "Resume",
     source: "Source",

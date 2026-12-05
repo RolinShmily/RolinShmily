@@ -2,7 +2,7 @@ import React, { Suspense, lazy, useState, useEffect } from "react";
 import { SectionBackground } from "./SectionBackground";
 import { SpecularButton } from "./SpecularButton";
 import { DeferredStage } from "./DeferredStage";
-import { GlassSurface } from "./GlassSurface/GlassSurface";
+import GlassIcons, { type GlassIconsItem } from "./GlassIcons/GlassIcons";
 import SlingButton from "./SlingButton/SlingButton";
 import { SOCIAL_LINKS, socialBrand } from "../data/socials";
 import { useI18n } from "../i18n/context";
@@ -86,78 +86,51 @@ export const Footer: React.FC<FooterProps> = ({ onOpenWeChat }) => {
         </DeferredStage>
       )}
 
-      {/* Flat connect: social capsules -> get in touch -> signature. */}
+      {/* Flat contact: social plates -> get in touch -> signature. */}
       <div className="footer-connect reveal">
-        <div className="footer-social-tags">
-          {SOCIAL_LINKS.map((link) => {
-            const label = t.socials[link.id] || link.label;
-            const brand = socialBrand(link.id);
-            const className = `footer-social-tag social-${link.id}`;
-            const glassStyle = { "--brand-color": brand.color } as React.CSSProperties;
-            // Transparent glyph + label inside the glass; the brand colour is
-            // only the small solid circle in the top-right corner.
-            const glyph = (
-              <span className="footer-social-tag__icon" aria-hidden="true">
-                <svg width="16" height="16">
+        <div className="footer-social-icons">
+          <GlassIcons
+            items={SOCIAL_LINKS.map((link): GlassIconsItem => {
+              const label = t.socials[link.id] || link.label;
+              const brand = socialBrand(link.id);
+              const glyph = (
+                <svg width="21" height="21" aria-hidden="true">
                   <use href={link.iconHref} />
                 </svg>
-              </span>
-            );
-            const dot = <span className="footer-social-tag__dot" aria-hidden="true" />;
-
-            if (link.action === "wechat") {
-              return (
-                <GlassSurface
-                  key={link.id}
-                  className={className}
-                  style={glassStyle}
-                  role="button"
-                  tabIndex={0}
-                  borderRadius={999}
-                  backgroundOpacity={0.12}
-                  redOffset={0}
-                  greenOffset={9}
-                  blueOffset={18}
-                  title={label}
-                  ariaLabel={label}
-                  ariaHaspopup="dialog"
-                  onClick={() => onOpenWeChat(undefined)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      onOpenWeChat(undefined);
-                    }
-                  }}
-                >
-                  {glyph}
-                  <span className="footer-social-tag__label">{label}</span>
-                  {dot}
-                </GlassSurface>
               );
-            }
+              // A white plate needs a dark glyph; every other brand plate keeps
+              // the light default ink (same rule as the Hero row).
+              const glyphColor = brand.color.toLowerCase() === "#ffffff" ? "#09090b" : undefined;
+              const base = {
+                id: link.id,
+                icon: glyph,
+                label,
+                color: brand.gradient,
+                iconColor: glyphColor,
+                className: `social-${link.id}`,
+              };
 
-            return (
-              <GlassSurface
-                key={link.id}
-                href={link.url}
-                className={className}
-                style={glassStyle}
-                borderRadius={999}
-                backgroundOpacity={0.12}
-                redOffset={0}
-                greenOffset={9}
-                blueOffset={18}
-                target="_blank"
-                rel="noopener noreferrer"
-                title={label}
-                ariaLabel={label}
-              >
-                {glyph}
-                <span className="footer-social-tag__label">{label}</span>
-                {dot}
-              </GlassSurface>
-            );
-          })}
+              if (link.action === "wechat") {
+                // Pass the clicked element so the QR popover anchors here rather
+                // than falling back to the Hero button far above.
+                return { ...base, onClick: (e: React.MouseEvent<HTMLElement>) => onOpenWeChat(e.currentTarget) };
+              }
+
+              return { ...base, href: link.url, target: "_blank" };
+            })}
+            size={56}
+            gap={22}
+            columns={4}
+            plate="circle"
+            roundness={1}
+            spread={0.12}
+            hover="float"
+            labels="always"
+            theme="dark"
+            tint="#f4f4f5"
+            tintOpacity={0.07}
+            iconColor="#f4f4f5"
+          />
         </div>
 
         <div className="footer-cta-box reveal" data-reveal-delay="120">
@@ -166,6 +139,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenWeChat }) => {
             variant="cta"
             className="footer-contact-cta"
             title={t.hero.actions.contact}
+            trackPointer
           >
             <span>{t.hero.actions.contact}</span>
             <span className="cta-mail-wrap">
@@ -189,6 +163,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenWeChat }) => {
                 text={SIGNATURE_TEXT}
                 color="#f4f4f5"
                 fontFamily={'"Great Vibes", "Inter Variable", cursive'}
+                fontWeight={400}
                 warpStrength={0.06}
                 warpScale={1.6}
                 speed={0.45}

@@ -65,7 +65,7 @@ export const App: React.FC = () => {
     const target =
       el ||
       (document.querySelector(".hero-social-row .social-wechat") as HTMLElement | null) ||
-      (document.querySelector(".footer-social-tags .social-wechat") as HTMLElement | null);
+      (document.querySelector(".footer-social-icons .social-wechat") as HTMLElement | null);
     if (!target) return;
     setWechatAnchor((prev) => (prev === target ? null : target));
   }, []);

@@ -176,7 +176,9 @@ export const Hero: React.FC<HeroProps> = React.memo(({ onOpenWeChat }) => {
           </GlassSurface>
         </div>
 
-        {/* Row 2: Rounded-square social plates — per-platform brand gradients */}
+        {/* Row 2: Social plates — round glass tiles with the brand-colour disc
+            offset behind them (roundness 1 + spread 0.12 match upstream's own
+            "social" preset). */}
         <div className="hero-social-row reveal" data-reveal-delay="160">
           <GlassIcons
             items={socialItems}
@@ -184,7 +186,8 @@ export const Hero: React.FC<HeroProps> = React.memo(({ onOpenWeChat }) => {
             gap={12}
             columns={7}
             plate="circle"
-            roundness={0.5}
+            roundness={1}
+            spread={0.12}
             hover="float"
             labels="hover"
             theme="dark"
@@ -197,7 +200,7 @@ export const Hero: React.FC<HeroProps> = React.memo(({ onOpenWeChat }) => {
 
         {/* Row 3: Action pills */}
         <div className="hero-actions-row reveal" data-reveal-delay="240">
-          <SpecularButton href="#about" variant="glass" className="hero-action-pill" title={t.hero.actions.about}>
+          <SpecularButton href="#about" variant="glass" className="hero-action-pill" title={t.hero.actions.about} trackPointer>
             <span>{t.hero.actions.about}</span>
             <span className="pill-arrow-wrap">
               <svg className="pill-arrow" width="17" height="17">
@@ -206,7 +209,7 @@ export const Hero: React.FC<HeroProps> = React.memo(({ onOpenWeChat }) => {
             </span>
           </SpecularButton>
 
-          <SpecularButton href="#works" variant="glass" className="hero-action-pill" title={t.hero.actions.works}>
+          <SpecularButton href="#works" variant="glass" className="hero-action-pill" title={t.hero.actions.works} trackPointer>
             <span>{t.hero.actions.works}</span>
             <span className="pill-arrow-wrap">
               <svg className="pill-arrow" width="17" height="17">
