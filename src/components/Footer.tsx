@@ -108,6 +108,9 @@ export const Footer: React.FC<FooterProps> = ({ onOpenWeChat }) => {
                 color: brand.gradient,
                 iconColor: glyphColor,
                 className: `social-${link.id}`,
+                // Wide plate: brand icon + platform name sit side by side
+                // inside one glass rectangle (round 9).
+                width: 168,
               };
 
               if (link.action === "wechat") {
@@ -119,13 +122,14 @@ export const Footer: React.FC<FooterProps> = ({ onOpenWeChat }) => {
               return { ...base, href: link.url, target: "_blank" };
             })}
             size={56}
-            gap={22}
+            gap={16}
             columns={4}
             plate="circle"
-            roundness={1}
-            spread={0.12}
+            roundness={0.42}
+            spread={0.18}
             hover="float"
-            labels="always"
+            labels="none"
+            inlineLabels
             theme="dark"
             tint="#f4f4f5"
             tintOpacity={0.07}

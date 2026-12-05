@@ -15,7 +15,7 @@ export const PROJECTS: ProjectCardData[] = [
     url: "https://blog.srprolin.com",
     image: "/assets/works/srp-blog.webp",
     alt: "SrP-BloG personal tech blog",
-    description: "Personal tech blog sharing hands-on guides across Linux, DevOps, networking & web development",
+    description: "Personal tech blog with hands-on guides across Linux, DevOps, networking & web dev",
   },
   {
     id: "srp-cfg",
@@ -23,7 +23,7 @@ export const PROJECTS: ProjectCardData[] = [
     url: "https://cfg.srprolin.com",
     image: "/assets/works/srp-cfg-overview-zh.webp",
     alt: "SrP-CFG desktop app overview",
-    description: "Modular CS2 CFG suite, Windows Qt 6 desktop workbench & searchable CS2 console reference",
+    description: "Modular CS2 CFG suite, Windows Qt 6 workbench & searchable console reference",
   },
   {
     id: "sekiro-mod-manager",
@@ -39,7 +39,7 @@ export const PROJECTS: ProjectCardData[] = [
     url: "https://img.srprolin.com",
     image: "/assets/works/imgroll.webp",
     alt: "imgroll random image API and waterfall gallery",
-    description: "Serverless multi-category random image API & adaptive waterfall gallery on Cloudflare Workers",
+    description: "Serverless random image API & adaptive waterfall gallery on Cloudflare Workers",
   },
   {
     id: "porter-workflow",
@@ -47,7 +47,7 @@ export const PROJECTS: ProjectCardData[] = [
     url: "https://github.com/RolinShmily/porter-workflow",
     image: "/assets/works/porter-workflow.webp",
     alt: "porter-workflow",
-    description: "Plan-first video localization: local/API ASR, key-free/LLM translation & FFmpeg hardsub (Python, WebUI & Skill)",
+    description: "Plan-first video localization: local/API ASR, key-free/LLM translation & FFmpeg hardsub",
   },
   {
     id: "wsbridge-mcp",
@@ -55,7 +55,7 @@ export const PROJECTS: ProjectCardData[] = [
     url: "https://github.com/RolinShmily/wsbridge-mcp",
     image: "/assets/works/wsbridge-mcp.webp",
     alt: "wsbridge-mcp local workspace bridge terminal and OAuth consent screen",
-    description: "Single-binary Go MCP bridge with OAuth 2.1, os.Root sandbox & tunnel for ChatGPT, Gemini & Claude",
+    description: "Single-binary Go MCP bridge with OAuth 2.1, os.Root sandbox & tunnel for AI clients",
   },
   {
     id: "md2wechat",
@@ -63,7 +63,7 @@ export const PROJECTS: ProjectCardData[] = [
     url: "https://github.com/RolinShmily/md2wechat",
     image: "/assets/works/md2wechat.webp",
     alt: "md2wechat Markdown to WeChat Official Account draft sync preview",
-    description: "Format Git Markdown posts with 28 WeChat-safe themes & sync incrementally to Draft Box (@rol1n/md2wechat)",
+    description: "Format Git Markdown posts with 28 WeChat-safe themes & incremental Draft Box sync",
   },
   {
     id: "dotfiles",
@@ -71,7 +71,7 @@ export const PROJECTS: ProjectCardData[] = [
     url: "https://github.com/RolinShmily/dotfiles",
     image: "/assets/works/dotfiles.webp",
     alt: "SrP-Dotfiles cross-platform Python installer and declarative configs",
-    description: "Cross-platform dotfiles & zero-dependency Python installer with CN mirrors for Debian, Fedora & Windows",
+    description: "Cross-platform dotfiles & zero-dependency Python installer with CN mirrors",
   },
   {
     id: "herdr-sftp",
@@ -79,7 +79,7 @@ export const PROJECTS: ProjectCardData[] = [
     url: "https://github.com/RolinShmily/herdr-sftp",
     image: "/assets/works/herdr-sftp.webp",
     alt: "herdr-sftp right-panel SFTP and SCP mod inside Herdr Desktop",
-    description: "hc-aware SFTP/SCP right-panel mod for Herdr Desktop with drag-and-drop transfers, inline chmod & remote ops",
+    description: "hc-aware SFTP/SCP right-panel mod for Herdr Desktop with drag-and-drop & inline chmod",
   },
   {
     id: "agent-skills",
@@ -87,6 +87,6 @@ export const PROJECTS: ProjectCardData[] = [
     url: "https://github.com/RolinShmily/agent-skills",
     image: "/assets/works/agent-skills.webp",
     alt: "agent-skills cross-agent SOP skill collection on skills.sh",
-    description: "Agent-agnostic collection of reusable procedural SOP skills for Claude Code, Cursor, Codex & Gemini",
+    description: "Agent-agnostic collection of reusable procedural SOP skills for AI coding agents",
   },
 ];

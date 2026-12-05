@@ -11,7 +11,8 @@
   gap: var(--glass-icons-row-gap) var(--glass-icons-gap);
   box-sizing: border-box;
   max-width: calc(
-    var(--glass-icons-columns) * var(--glass-icons-size) + (var(--glass-icons-columns) - 1) * var(--glass-icons-gap)
+    var(--glass-icons-columns) * var(--glass-icons-maxw, var(--glass-icons-size)) +
+      (var(--glass-icons-columns) - 1) * var(--glass-icons-gap)
   );
   margin: 0 auto;
   isolation: isolate;
@@ -35,8 +36,8 @@
 .glass-icon {
   position: relative;
   flex: none;
-  width: var(--glass-icons-size);
-  height: var(--glass-icons-size);
+  width: var(--glass-icons-item-width, var(--glass-icons-size));
+  height: var(--glass-icons-item-height, var(--glass-icons-size));
   margin: 0;
   padding: 0;
   border: 0;
@@ -47,6 +48,10 @@
   cursor: pointer;
   outline: none;
   -webkit-tap-highlight-color: transparent;
+}
+
+.glass-icon--wide {
+  width: var(--glass-icons-item-width, var(--glass-icons-size));
 }
 
 .glass-icon-plate {
@@ -67,7 +72,13 @@
 }
 
 .glass-icon-plate--circle {
-  inset: 9%;
+  /* True circle even inside a wide tile: explicit width + aspect-ratio keep it
+     round, centred horizontally (9%/82%/9%) and vertically. */
+  left: 9%;
+  top: 9%;
+  width: 82%;
+  height: 82%;
+  aspect-ratio: 1;
   border-radius: 50%;
   transform: translate(calc(var(--glass-icons-spread) * 29%), calc(var(--glass-icons-spread) * -29%));
 }
@@ -111,6 +122,16 @@
   will-change: transform, opacity;
 }
 
+/* Wide (Contact) tiles: glyph + platform name on one row, left-aligned. */
+.glass-icon--wide .glass-icon-face {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.7rem;
+  padding: 0 1.15rem;
+}
+
 .glass-icon:focus-visible .glass-icon-face {
   outline: 2px solid var(--glass-icons-label);
   outline-offset: 4px;
@@ -125,9 +146,31 @@
   filter: drop-shadow(0 1px 3px var(--glass-icons-glyph-shadow));
 }
 
+/* Wide tiles render a fixed-diameter glyph so it does not expand with the
+   tile — only the text next to it grows. */
+.glass-icon--wide .glass-icon-glyph {
+  width: 30px;
+  height: 30px;
+  flex: none;
+}
+
 .glass-icon-glyph > svg {
   width: 100%;
   height: 100%;
+}
+
+/* Platform name rendered inside the wide plate. */
+.glass-icon-text {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--glass-icons-ink);
+  font-size: 0.82rem;
+  font-weight: 500;
+  line-height: 1.2;
+  pointer-events: none;
 }
 
 .glass-icon-label {

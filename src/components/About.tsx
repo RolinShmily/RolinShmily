@@ -145,8 +145,6 @@ export const About: React.FC = () => {
                   lineStyle="dashed"
                   reveal="letter"
                   specks={12}
-                  selection={false}
-                  labels={false}
                   draggable={wide}
                   bounce={0.45}
                   sweep

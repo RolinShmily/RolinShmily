@@ -17,7 +17,7 @@ library or hosted service.
 | DotField | https://www.reactbits.dev/backgrounds/dot-field | `src/components/DotField/` | Verbatim port |
 | FlexCarousel | https://www.reactbits.dev/components/flex-carousel | `src/components/FlexCarousel.tsx` | Rewritten on raw WebGL2 instead of ogl; scroll-driven mode, caption panel and Visit button added; `focusOnClick` enlarge ported from upstream |
 | GlassSurface | https://www.reactbits.dev/components/glass-surface | `src/components/GlassSurface/` | Rewritten dependency-free: rounded-rect distance-field map, SVG-filter refraction with frosted fallback (no WebGL path, no arbitrary `shape`) |
-| GlassIcons | https://www.reactbits.dev/c/components/glass-icons | `src/components/GlassIcons/` | Verbatim port |
+| GlassIcons | https://www.reactbits.dev/c/components/glass-icons | `src/components/GlassIcons/` | Port of the upstream WebGL2 source. Local modifications: per-item `iconColor` glyph colour; wide (non-square) tiles via per-item `width` + global `tileHeight`, vec2 geometry uniforms (`uExtent` / `uHalf`), non-square displacement maps; `inlineLabels` renders the platform name inside the plate |
 | HalftoneReveal | https://www.reactbits.dev/animations/halftone-reveal | `src/components/HalftoneReveal/` | Drawing-buffer pixel budget; static image fallback on unavailable/lost WebGL context |
 | LetterGlitch | https://www.reactbits.dev/backgrounds/letter-glitch | `src/components/LetterGlitch/` | Verbatim port |
 | LineSidebar | https://www.reactbits.dev/components/line-sidebar | `src/components/LineSidebar/` | Adapted: real anchors, controlled active state, right-rail layout, reduced-motion opt-out |
@@ -29,7 +29,7 @@ library or hosted service.
 | SlingButton | https://www.reactbits.dev/micro/sling-button | `src/components/SlingButton/` | Rewritten without Motion/Hugeicons; hand-written spring physics and inline SVG icon |
 | SpecularButton | https://www.reactbits.dev/c/components/specular-button | `src/components/SpecularButton.tsx` | Rewritten dependency-free on Canvas 2D; locked-highlight mode added |
 | StarBorder | https://www.reactbits.dev/components/star-border | `src/components/StarBorder/` | Port of the upstream Canvas 2D implementation; `as`/`theme`/`direction` dropped, `radius` exposed as `rounding`, explicit `href`/`target`/`rel`/`title`/`onClick` instead of `...rest` |
-| TechText | https://www.reactbits.dev/text-animations/tech-text | `src/components/TechText/` | Verbatim port of the upstream TypeScript source |
+| TechText | https://www.reactbits.dev/text-animations/tech-text | `src/components/TechText/` | Port of the upstream TypeScript source. Local modification: `ensureLayout` fits/baselines from font metrics ('H'/'p') instead of the per-string ink box, with a fixed capped left margin and a `TOP_PAD` so the pixel-value readout stays inside the canvas |
 | WakeSlider | https://www.reactbits.dev/micro/wake-slider | `src/components/WakeSlider/` | Rewritten without motion/react; spring + velocity integrator on one rAF, same markup/CSS contract |
 | WarpText | https://www.reactbits.dev/text-animations/warp-text | `src/components/WarpText/` | Verbatim port |
 

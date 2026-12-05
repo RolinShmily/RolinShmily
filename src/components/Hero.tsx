@@ -176,19 +176,21 @@ export const Hero: React.FC<HeroProps> = React.memo(({ onOpenWeChat }) => {
           </GlassSurface>
         </div>
 
-        {/* Row 2: Social plates — round glass tiles with the brand-colour disc
-            offset behind them (roundness 1 + spread 0.12 match upstream's own
-            "social" preset). */}
+        {/* Row 2: Social plates — upstream GlassIcons defaults (a brand-colour
+            card tilted 30deg behind a rounded-square glass plate, press
+            rebound on hover). Only the compact 48px / 7-column metrics are
+            local; every look prop is the default. */}
         <div className="hero-social-row reveal" data-reveal-delay="160">
           <GlassIcons
             items={socialItems}
             size={48}
             gap={12}
             columns={7}
-            plate="circle"
-            roundness={1}
-            spread={0.12}
-            hover="float"
+            plate="tilt"
+            tilt={30}
+            roundness={0.6}
+            spread={0.5}
+            hover="press"
             labels="hover"
             theme="dark"
             tint="#f4f4f5"

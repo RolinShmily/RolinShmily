@@ -68,6 +68,7 @@ export interface TechTextProps {
 type Settings = Required<Omit<TechTextProps, 'className' | 'style'>>;
 
 const LABEL_FONT = '10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+const TOP_PAD = 10;
 const FALLOFF_STEPS = 8;
 const SPRING = 320;
 const INHERIT = /^(currentcolor|inherit)$/i;
@@ -290,21 +291,38 @@ const TechText = ({
       const probe = scratchCtx;
       setFont(probe, s, s.fontSize);
       let m = probe.measureText(s.text);
+      /* Fit against FONT-metric height ('H' ascent + 'p' descent), not this
+         string's own ink box. "About" and "Works" have slightly different ink
+         heights, so fitting the ink of each string yields slightly different
+         sizes and left edges for the "same" component. */
+      const capM = probe.measureText('H');
+      const descM = probe.measureText('p');
+      const availH = Math.max(1, height - TOP_PAD);
+      const metricHeight =
+        capM.actualBoundingBoxAscent + descM.actualBoundingBoxDescent ||
+        m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
       const fit = Math.min(
         1,
         (width * 0.9) / Math.max(m.actualBoundingBoxLeft + m.actualBoundingBoxRight, 1),
-        (height * 0.66) / Math.max(m.actualBoundingBoxAscent + m.actualBoundingBoxDescent, 1)
+        (availH * 0.66) / Math.max(metricHeight, 1)
       );
       const size = s.fontSize * fit;
       setFont(probe, s, size);
       m = probe.measureText(s.text);
       const inkWidth = m.actualBoundingBoxLeft + m.actualBoundingBoxRight;
-      const inkHeight = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
-      const margin = width * 0.05;
+      /* Fixed left margin: a percentage of the container width pins the left
+         edge of the outline to that % of an 1325px vs an 679px box, so the two
+         headings sit 32px apart. Cap it so it can't blow out on huge widths. */
+      const margin = Math.min(width * 0.05, 24);
       const start =
         s.align === 'left' ? margin : s.align === 'right' ? width - margin - inkWidth : (width - inkWidth) / 2;
       const x = start + m.actualBoundingBoxLeft;
-      const baseline = (height - inkHeight) / 2 + m.actualBoundingBoxAscent;
+      /* Baseline from font metrics so both headings share one scale; TOP_PAD
+         keeps the pixel-value readout (drawn ~7px above the frame) inside the
+         canvas. */
+      const capAscent = probe.measureText('H').actualBoundingBoxAscent;
+      const descDescent = probe.measureText('p').actualBoundingBoxDescent;
+      const baseline = TOP_PAD + (availH - (capAscent + descDescent)) / 2 + capAscent;
       const xHeight = baseline - probe.measureText('x').actualBoundingBoxAscent;
       const capHeight = baseline - probe.measureText('H').actualBoundingBoxAscent;
       const ascender = baseline - probe.measureText('d').actualBoundingBoxAscent;

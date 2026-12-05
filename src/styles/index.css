@@ -1267,8 +1267,9 @@ a:hover {
    About — typographic chapter with brand-coloured inline links
    ========================================================================== */
 
-/* Top-anchored like .works-pin (same nav offset, same frame width) so the
-   About and Works titles share a left edge and a vertical position. */
+/* Top-anchored like .works-pin: same nav offset (0.8rem) and same frame width
+   (min(1440px, 92vw)) so the About and Works titles share a left edge and a
+   vertical position. Mobile padding is aligned in the 900px block below. */
 .about-section {
   position: relative;
   justify-content: flex-start;
@@ -1306,18 +1307,22 @@ a:hover {
   margin: 0 auto;
 }
 
-/* Mirrors .works-head (flex row, bottom-aligned) so the two TechText canvases
-   land on the same top edge. */
+/* Mirrors .works-head (now a column) so the two TechText canvases share one
+   scale and left edge: same width, same font-metric baseline. */
 .about-head {
   position: relative;
+  width: 100%;
   margin: 0 auto clamp(1.4rem, 3vw, 2.4rem);
   display: flex;
-  align-items: flex-end;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.55rem;
   opacity: calc(0.4 + var(--about-in, 1) * 0.6);
 }
 
 .about-head__title {
-  flex: 1 1 auto;
+  flex: 1 1 100%;
+  width: 100%;
   min-width: 0;
 }
 
@@ -1755,9 +1760,9 @@ a:hover {
   width: min(1440px, 92vw);
   margin: 0 auto 0.5rem;
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1.5rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.55rem;
 }
 
 .works-kicker {
@@ -1775,8 +1780,13 @@ a:hover {
   margin-bottom: 0;
 }
 
+/* The title must own a full row even beside the subtitle: without a full
+   width it shrinks to the subtitle's leftover (184px at 780px wide) and the
+   TechText canvas renders "Works" at a completely different scale than
+   "About". */
 .works-head__title {
-  flex: 1 1 auto;
+  flex: 1 1 100%;
+  width: 100%;
   min-width: 0;
 }
 
@@ -1799,11 +1809,12 @@ a:hover {
 
 .works-subtitle {
   margin: 0;
-  max-width: 30rem;
+  max-width: 44rem;
+  min-width: 0;
   font-size: 0.82rem;
   line-height: 1.7;
   color: var(--text-secondary);
-  text-align: right;
+  text-align: left;
 }
 
 .works-stage {
@@ -1869,7 +1880,13 @@ a:hover {
 
 .works-stage .flex-carousel-shell.is-scroll-driven .flex-carousel__desc {
   min-height: 0;
-  max-width: 44rem;
+  max-width: none;
+  /* Never wrap: a second line grows .flex-carousel__info, which steals height
+     from .flex-carousel inside the fixed-height .works-stage, so applyResize()
+     recomputes cardH and the card visibly jumps size mid-switch. */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .works-foot {
@@ -1970,13 +1987,21 @@ a:hover {
     flex-direction: column;
     align-items: flex-start;
     gap: 0.55rem;
-    width: 100%;
-    padding: 0 1.15rem;
+    width: min(1440px, 92vw);
+    margin: 0 auto 0.5rem;
   }
 
   .works-subtitle {
     text-align: left;
     max-width: 36rem;
+    min-width: 0;
+  }
+
+  /* Below 900px .works-stage has a fixed height of its own instead of sharing
+     one with .flex-carousel__info, so wrapping here cannot resize the card. */
+  .works-stage .flex-carousel-shell.is-scroll-driven .flex-carousel__desc {
+    white-space: normal;
+    text-overflow: clip;
   }
 
   .works-tech-text {
@@ -2359,15 +2384,19 @@ a:hover {
   }
 }
 
-/* Social plates: GlassIcons with the brand-colour disc offset behind each glass
-   tile and an always-visible label under it. */
+/* Social plates: GlassIcons wide tiles with the platform name inside each
+   glass rectangle (round 9); no external labels, so no reserved space below. */
 .footer-social-icons {
   display: flex;
   justify-content: center;
-  /* The labels are absolutely positioned 10px below each icon and contribute no
-     layout height, so the last row's labels need space reserved here — otherwise
-     the CTA below paints over them. */
-  padding-bottom: 2rem;
+}
+
+/* Wide desktop tiles are 168px each and wrap 4+3; on phones the container
+   must be allowed to shrink so the plates rewrap instead of overflowing. */
+@media (max-width: 768px) {
+  .footer-social-icons .glass-icons {
+    max-width: 100%;
+  }
 }
 
 /* get in touch CTA centred under the social capsules. */
@@ -2657,9 +2686,10 @@ a:hover {
     justify-content: center;
   }
 
-  /* About: single-column natural paragraphs. */
+  /* About: single-column natural paragraphs. Padding matches the .works-pin
+     mobile rule (1rem) so the two headings sit at the same vertical offset. */
   .about-section {
-    padding-top: calc(var(--nav-height) + 1.2rem);
+    padding-top: calc(var(--nav-height) + 1rem);
   }
 
   .about-narrative {

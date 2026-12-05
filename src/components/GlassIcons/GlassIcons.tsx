@@ -1,7 +1,11 @@
 /**
  * GlassIcons — ported from React Bits (https://www.reactbits.dev/c/components/glass-icons)
  * Copyright (c) 2026 David Haz — MIT + Commons Clause License Condition v1.0.
- * See THIRD_PARTY_NOTICES.md. Local modifications: none (verbatim port).
+ * See THIRD_PARTY_NOTICES.md. Local modifications beyond the verbatim port:
+ *  - `iconColor` per-item glyph colour (round 8).
+ *  - Non-square tiles: per-item `width`, global `tileHeight`, vec2 geometry
+ *    uniforms (`uExtent` / `uHalf`), non-square displacement maps (round 9).
+ *  - `inlineLabels`: renders `item.label` inside the glass plate (round 9).
  */
 'use client';
 
@@ -29,6 +33,9 @@ export interface GlassIconsItem {
       when a single plate is light (e.g. a white brand plate) and the default
       light ink would vanish against it. */
   iconColor?: string;
+  /** Per-item tile width in px. Defaults to the global `size`, so every tile
+      is square unless this is set (round 9: wide Contact plates). */
+  width?: number;
   href?: string;
   target?: string;
   onClick?: (event: MouseEvent<HTMLElement>) => void;
@@ -39,6 +46,13 @@ export interface GlassIconsItem {
 export interface GlassIconsProps {
   items?: GlassIconsItem[];
   size?: number;
+  /** Height of every tile in px; defaults to `size`, keeping tiles square.
+      Wide tiles are made by leaving this at the default and setting each
+      item's `width` (round 9). */
+  tileHeight?: number;
+  /** Render `item.label` INSIDE the glass plate, beside the glyph, instead of
+      (or in addition to) the external `labels` readout. */
+  inlineLabels?: boolean;
   gap?: number;
   columns?: number;
   roundness?: number;
@@ -62,7 +76,7 @@ export interface GlassIconsProps {
   style?: CSSProperties;
 }
 
-type Maps = { refractionUrl: string; shineUrl: string; shadeUrl: string };
+type Maps = { refractionUrl: string; shineUrl: string; shadeUrl: string; w: number; h: number };
 
 type Gradient = { angle: number; stops: [number, string][] };
 
@@ -88,6 +102,10 @@ type Motion = {
 type Settings = {
   count: number;
   tile: number;
+  /** Per-item tile dimensions in px (widths, heights); defaults to square. */
+  maxW: number;
+  widths: number[];
+  heights: number[];
   radius: number;
   edge: number;
   strength: number;
@@ -157,7 +175,7 @@ const VERTEX = `#version 300 es
 in vec2 aCorner;
 uniform vec2 uCanvas;
 uniform vec2 uCenter;
-uniform float uExtent;
+uniform vec2 uExtent;
 out vec2 vLocal;
 void main() {
   vLocal = aCorner * uExtent;
@@ -169,7 +187,7 @@ const FRAGMENT = `#version 300 es
 precision highp float;
 in vec2 vLocal;
 out vec4 outColor;
-uniform float uSize;
+uniform vec2 uHalf;
 uniform float uRadius;
 uniform float uBevel;
 uniform float uStrength;
@@ -196,13 +214,13 @@ uniform float uGlassAlpha;
 uniform float uPlateAlpha;
 uniform float uPixel;
 
-float roundBox(vec2 p, float reach, float radius) {
-  vec2 q = abs(p) - vec2(reach - radius);
+float roundBox(vec2 p, vec2 reach, float radius) {
+  vec2 q = abs(p) - (reach - vec2(radius));
   return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - radius;
 }
 
-vec2 roundNormal(vec2 p, float reach, float radius) {
-  vec2 q = abs(p) - vec2(reach - radius);
+vec2 roundNormal(vec2 p, vec2 reach, float radius) {
+  vec2 q = abs(p) - (reach - vec2(radius));
   vec2 s = vec2(p.x < 0.0 ? -1.0 : 1.0, p.y < 0.0 ? -1.0 : 1.0);
   if (q.x > 0.0 && q.y > 0.0) return normalize(q) * s;
   return q.x > q.y ? vec2(s.x, 0.0) : vec2(0.0, s.y);
@@ -211,7 +229,7 @@ vec2 roundNormal(vec2 p, float reach, float radius) {
 vec4 plate(vec2 p, float soft) {
   if (uPlate == 0) return vec4(0.0);
   vec2 q = uTurn * ((p - uOrigin - uShift) / uScale) + uOrigin - uOffset;
-  float d = uPlate == 3 ? length(q) - uDisc : roundBox(q, uSize * 0.5, uRadius);
+  float d = uPlate == 3 ? length(q) - uDisc : roundBox(q, uHalf, uRadius);
   float a = clamp(0.5 - d / soft, 0.0, 1.0);
   if (a <= 0.0) return vec4(0.0);
   float t = clamp(dot(q, uDirection) / uSpan + 0.5, 0.0, 1.0);
@@ -220,15 +238,15 @@ vec4 plate(vec2 p, float soft) {
 
 void main() {
   vec2 p = vLocal;
-  float reach = uSize * 0.5;
+  vec2 reach = uHalf;
   vec2 g = (p - uLift) / uGlassScale;
   float dg = roundBox(g, reach, uRadius);
   float glass = clamp(0.5 - dg * uGlassScale / uPixel, 0.0, 1.0) * uGlassAlpha;
 
   vec4 color = plate(p, uPixel) * uPlateAlpha;
   if (color.a > 0.0) {
-    float drop = roundBox(g - vec2(0.0, uSize * 0.1), reach, uRadius);
-    color.rgb *= 1.0 - (1.0 - smoothstep(-uSize * 0.12, uSize * 0.14, drop)) * 0.28 * uGlassAlpha;
+    float drop = roundBox(g - vec2(0.0, uHalf.y * 0.2), reach, uRadius);
+    color.rgb *= 1.0 - (1.0 - smoothstep(-uHalf.y * 0.24, uHalf.y * 0.28, drop)) * 0.28 * uGlassAlpha;
   }
 
   if (glass > 0.0) {
@@ -261,7 +279,7 @@ const UNIFORMS = [
   'uCanvas',
   'uCenter',
   'uExtent',
-  'uSize',
+  'uHalf',
   'uRadius',
   'uBevel',
   'uStrength',
@@ -378,31 +396,33 @@ const parseGradient = (value: string): Gradient => {
   return { angle, stops: stops as [number, string][] };
 };
 
-const buildMaps = (size: number, radius: number, bevel: number): Maps | null => {
-  const key = `${size}:${radius}:${bevel}`;
+const buildMaps = (width: number, height: number, radius: number, bevel: number): Maps | null => {
+  const key = `${width}:${height}:${radius}:${bevel}`;
   const cached = MAPS.get(key);
   if (cached) return cached;
   const res = 2;
-  const w = Math.max(8, Math.round(size * res));
+  const w = Math.max(8, Math.round(width * res));
+  const h = Math.max(8, Math.round(height * res));
   const canvas = document.createElement('canvas');
   canvas.width = w;
-  canvas.height = w;
+  canvas.height = h;
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
-  const refraction = ctx.createImageData(w, w);
-  const shine = ctx.createImageData(w, w);
-  const shade = ctx.createImageData(w, w);
-  const r = Math.min(radius * res, w / 2);
+  const refraction = ctx.createImageData(w, h);
+  const shine = ctx.createImageData(w, h);
+  const shade = ctx.createImageData(w, h);
+  const r = Math.min(radius * res, w / 2, h / 2);
   const band = Math.max(1, bevel * res);
-  const half = w / 2;
+  const halfW = w / 2;
+  const halfH = h / 2;
   const lx = -0.55;
   const ly = -0.83;
-  for (let y = 0; y < w; y++) {
+  for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
-      const px = x + 0.5 - half;
-      const py = y + 0.5 - half;
-      const qx = Math.abs(px) - (half - r);
-      const qy = Math.abs(py) - (half - r);
+      const px = x + 0.5 - halfW;
+      const py = y + 0.5 - halfH;
+      const qx = Math.abs(px) - (halfW - r);
+      const qy = Math.abs(py) - (halfH - r);
       const ox = Math.max(qx, 0);
       const oy = Math.max(qy, 0);
       const distance = Math.hypot(ox, oy) + Math.min(Math.max(qx, qy), 0) - r;
@@ -442,7 +462,7 @@ const buildMaps = (size: number, radius: number, bevel: number): Maps | null => 
   const shineUrl = canvas.toDataURL();
   ctx.putImageData(shade, 0, 0);
   const shadeUrl = canvas.toDataURL();
-  const maps: Maps = { refractionUrl, shineUrl, shadeUrl };
+  const maps: Maps = { refractionUrl, shineUrl, shadeUrl, w, h };
   MAPS.set(key, maps);
   return maps;
 };
@@ -465,8 +485,11 @@ const compile = (gl: WebGL2RenderingContext, type: number, source: string) => {
   return null;
 };
 
-const poseOf = (state: Motion, s: Settings) => {
-  const size = s.tile;
+const poseOf = (state: Motion, s: Settings, w: number, h: number) => {
+  // Vertical motions scale from the tile height, horizontal from the width.
+  // Wide tiles (round 9) must not double the plate offset just because they are
+  // wide, so ambience (parallax, board offsets) uses the min dimension.
+  const size = Math.min(w, h);
   const enter = clamp(state.e, 0, 1);
   const swing = ease((enter - 0.18) / 0.82);
   const hover = state.h;
@@ -521,6 +544,8 @@ const poseOf = (state: Motion, s: Settings) => {
 const GlassIcons = ({
   items = [],
   size = 82,
+  tileHeight,
+  inlineLabels,
   gap = 66,
   columns = 3,
   roundness = 0.6,
@@ -555,8 +580,11 @@ const GlassIcons = ({
   const [liquid, setLiquid] = useState(false);
   const [maps, setMaps] = useState<Maps | null>(null);
   const tile = Math.max(24, Math.round(size));
-  const radius = Math.round((tile / 2) * clamp(roundness, 0, 1));
-  const edge = Math.max(2, Math.round(tile * 0.26 * clamp(bevel, 0, 1)));
+  const tileH = Math.max(24, Math.round(tileHeight ?? size));
+  const widths = items.map(icon => Math.max(24, Math.round(icon.width ?? size)));
+  const maxW = Math.max(...widths);
+  const radius = Math.round((Math.min(tile, tileH) / 2) * clamp(roundness, 0, 1));
+  const edge = Math.max(2, Math.round(Math.min(tile, tileH) * 0.26 * clamp(bevel, 0, 1)));
   const plateMode = PLATES.includes(plate) ? plate : 'tilt';
   const hoverMode = HOVERS.includes(hover) ? hover : 'lift';
   const labelMode = LABELS.includes(labels) ? labels : 'hover';
@@ -565,11 +593,16 @@ const GlassIcons = ({
   const settings: Settings = {
     count: items.length,
     tile,
+    maxW,
+    widths,
+    heights: items.map(() => tileH),
     radius,
     edge,
-    strength: tile * 0.3 * clamp(refraction, 0, 1.5),
-    split: tile * 0.07 * clamp(dispersion, 0, 1) * clamp(refraction, 0, 1.5),
-    soft: 1 + clamp(frost, 0, 1) * tile * 0.15,
+    // Refraction / dispersion strengths come from the shorter dimension so a
+    // wide plate bends no more than a square one.
+    strength: Math.min(tile, tileH) * 0.3 * clamp(refraction, 0, 1.5),
+    split: Math.min(tile, tileH) * 0.07 * clamp(dispersion, 0, 1) * clamp(refraction, 0, 1.5),
+    soft: 1 + clamp(frost, 0, 1) * Math.min(tile, tileH) * 0.15,
     shine: clamp(shine, 0, 1),
     shade: theme === 'light' ? 0.22 : 0.35,
     tint,
@@ -592,8 +625,8 @@ const GlassIcons = ({
   }, []);
 
   useEffect(() => {
-    setMaps(buildMaps(tile, radius, edge));
-  }, [tile, radius, edge]);
+    setMaps(buildMaps(maxW, tileH, radius, edge));
+  }, [maxW, tileH, radius, edge]);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -715,7 +748,7 @@ const GlassIcons = ({
 
     const measure = () => {
       const s = settingsRef.current;
-      const margin = Math.ceil(s.tile * 0.7);
+      const margin = Math.ceil(Math.max(s.tile, s.maxW) * 0.7);
       layout.margin = margin;
       layout.width = Math.max(1, root.clientWidth + margin * 2);
       layout.height = Math.max(1, root.clientHeight + margin * 2);
@@ -737,7 +770,7 @@ const GlassIcons = ({
     const applyDom = () => {
       const s = settingsRef.current;
       for (let i = 0; i < s.count; i++) {
-        const pose = poseOf(stateOf(i), s);
+        const pose = poseOf(stateOf(i), s, s.widths[i], s.heights[i]);
         const glass = glassRefs.current[i];
         if (glass) {
           glass.style.transform = `translate3d(0, ${pose.liftY.toFixed(2)}px, 0) scale(${pose.domScale.toFixed(4)})`;
@@ -768,30 +801,33 @@ const GlassIcons = ({
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
       if (!s.count) return;
-      const size = s.tile;
       gl.uniform2f(uniforms.uCanvas, layout.width, layout.height);
-      gl.uniform1f(uniforms.uExtent, size * 1.08);
-      gl.uniform1f(uniforms.uSize, size);
-      gl.uniform1f(uniforms.uRadius, Math.min(s.radius, size / 2));
+      gl.uniform1f(uniforms.uRadius, Math.min(s.radius, Math.min(s.tile, s.maxW) / 2));
       gl.uniform1f(uniforms.uBevel, s.edge);
       gl.uniform1f(uniforms.uSoft, s.soft);
       gl.uniform1f(uniforms.uShade, s.shade);
       gl.uniform4f(uniforms.uTint, tintColor[0], tintColor[1], tintColor[2], s.tintOpacity);
       gl.uniform1i(uniforms.uPlate, PLATE_CODES[s.plate]);
-      gl.uniform1f(uniforms.uDisc, size * 0.41);
       gl.uniform1f(uniforms.uPixel, 1 / layout.dpr);
-      const origin = s.plate === 'tilt' ? size / 2 : 0;
-      gl.uniform2f(uniforms.uOrigin, origin, origin);
       for (let i = 0; i < s.count; i++) {
         const center = layout.centers[i];
         if (!center) continue;
-        const pose = poseOf(stateOf(i), s);
+        const w = s.widths[i];
+        const h = s.heights[i];
+        const pose = poseOf(stateOf(i), s, w, h);
         const gradient = gradients[i] ?? { angle: 180 };
         const turn = (-pose.angle * Math.PI) / 180;
-        const box = s.plate === 'circle' ? size * 0.82 : size;
+        const box = s.plate === 'circle' ? Math.min(w, h) * 0.82 : Math.max(w, h);
         const direction = (gradient.angle * Math.PI) / 180;
         const dx = Math.sin(direction);
         const dy = -Math.cos(direction);
+        // Per-tile geometry: the plate and glass are w×h, the disc (circle
+        // plate) stays a true circle of diameter min(w,h)*0.82.
+        gl.uniform2f(uniforms.uHalf, w / 2, h / 2);
+        gl.uniform2f(uniforms.uExtent, (w / 2) * 1.08, (h / 2) * 1.08);
+        gl.uniform1f(uniforms.uDisc, Math.min(w, h) * 0.41);
+        const origin = s.plate === 'tilt' ? Math.min(w, h) / 2 : 0;
+        gl.uniform2f(uniforms.uOrigin, origin, origin);
         gl.uniform2f(uniforms.uCenter, center[0], center[1]);
         gl.uniform1f(uniforms.uStrength, s.strength * pose.bend);
         gl.uniform1f(uniforms.uSplit, s.split * pose.bend);
@@ -972,11 +1008,13 @@ const GlassIcons = ({
   return (
     <div
       ref={rootRef}
-      className={`glass-icons${intro ? ' is-intro' : ''} glass-icons--labels-${labelMode}${className ? ` ${className}` : ''}`}
+      className={`glass-icons${intro ? ' is-intro' : ''} glass-icons--labels-${labelMode}${inlineLabels ? ' glass-icons--inline' : ''}${className ? ` ${className}` : ''}`}
       style={
         {
           ...(THEMES[theme] ?? THEMES.dark),
           '--glass-icons-size': `${tile}px`,
+          '--glass-icons-item-height': `${tileH}px`,
+          '--glass-icons-maxw': `${maxW}px`,
           '--glass-icons-radius': `${radius}px`,
           '--glass-icons-gap': `${Math.max(0, gap)}px`,
           '--glass-icons-row-gap': `${Math.max(0, gap) + (labelMode === 'always' ? 26 : 0)}px`,
@@ -1059,12 +1097,19 @@ const GlassIcons = ({
         return (
           <Tag
             key={item.id ?? index}
-            className={`glass-icon${item.className ? ` ${item.className}` : ''}`}
+            className={`glass-icon${item.width ? ' glass-icon--wide' : ''}${item.className ? ` ${item.className}` : ''}`}
             data-glass-icon=""
             aria-label={item.label}
             {...(item.href
               ? { href: item.href, target: item.target, rel: item.target === '_blank' ? 'noreferrer' : undefined }
               : { type: 'button' })}
+            style={
+              {
+                ...(item.width
+                  ? { '--glass-icons-item-width': `${Math.max(24, Math.round(item.width))}px` }
+                  : null)
+              } as CSSProperties
+            }
             onClick={item.onClick}
             onPointerEnter={event => {
               if (event.pointerType !== 'touch') engineRef.current?.hover(index, true);
@@ -1115,6 +1160,11 @@ const GlassIcons = ({
               >
                 {item.icon}
               </span>
+              {inlineLabels && item.label && (
+                <span className="glass-icon-text" aria-hidden="true">
+                  {item.label}
+                </span>
+              )}
             </span>
             {labelMode !== 'none' && item.label && (
               <span
