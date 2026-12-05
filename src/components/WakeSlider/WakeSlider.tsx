@@ -135,8 +135,6 @@ const WakeSlider: React.FC<WakeSliderProps> = ({
   const settingsRef = useRef({ min, max, step, bars, height, rest, sensitivity, reach, skew, glide, smoothing });
   settingsRef.current = { min, max, step, bars, height, rest, sensitivity, reach, skew, glide, smoothing };
 
-  engine.current.target = pct;
-
   const paint = useCallback(
     (force = false) => {
       const s = settingsRef.current;
@@ -182,10 +180,19 @@ const WakeSlider: React.FC<WakeSliderProps> = ({
 
       if (!reduce) {
         // Critically damped spring toward target (units: percentage).
+        // Explicit Euler on this spring blows up once w0 * dt approaches 2, and
+        // a slow frame (dt clamped to 50ms, w0 up to 220) gets there easily — the
+        // head then diverges and `lit` slams between both extremes. Sub-step so
+        // each integration step stays well inside the stable range whatever the
+        // real frame time is.
         const w0 = SETTLE_CYCLES / Math.max(s.glide, 0.05);
-        const acc = w0 * w0 * (e.target - e.head) - 2 * w0 * e.headVel;
-        e.headVel += acc * dt;
-        e.head += e.headVel * dt;
+        const steps = Math.max(1, Math.ceil((w0 * dt) / 0.35));
+        const h = dt / steps;
+        for (let i = 0; i < steps; i++) {
+          const acc = w0 * w0 * (e.target - e.head) - 2 * w0 * e.headVel;
+          e.headVel += acc * h;
+          e.head += e.headVel * h;
+        }
         // Velocity: first difference, smoothed toward the raw speed.
         const rawSpeed = (e.head - e.lastHead) / dt * 1000;
         e.lastHead = e.head;

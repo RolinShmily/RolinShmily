@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from "react";
-import { SectionBackground } from "./SectionBackground";
 import { SpecularButton } from "./SpecularButton";
 import { GlassSurface } from "./GlassSurface/GlassSurface";
 import GlassIcons, { type GlassIconsItem } from "./GlassIcons/GlassIcons";
 import HalftoneReveal from "./HalftoneReveal/HalftoneReveal";
+import { LightPillar } from "./LightPillar/LightPillar";
 import { SOCIAL_LINKS, socialBrand } from "../data/socials";
 import { HERO_HALFTONE_PROPS } from "../data/heroPortrait";
 import { prefersReducedMotion } from "../utils/motion";
@@ -46,59 +46,6 @@ export const Hero: React.FC<HeroProps> = React.memo(({ onOpenWeChat }) => {
     };
   }, []);
 
-  // Pointer parallax + spotlight. CSS vars only — no React re-render.
-  useEffect(() => {
-    const section = document.getElementById("hero");
-    if (!section || prefersReducedMotion()) return undefined;
-
-    let px = 0;
-    let py = 0;
-    let mx = 52;
-    let my = 42;
-    let raf = 0;
-
-    const apply = () => {
-      raf = 0;
-      section.style.setProperty("--hero-px", px.toFixed(3));
-      section.style.setProperty("--hero-py", py.toFixed(3));
-      section.style.setProperty("--hero-mx", `${mx.toFixed(2)}%`);
-      section.style.setProperty("--hero-my", `${my.toFixed(2)}%`);
-    };
-
-    const onMove = (event: PointerEvent) => {
-      if (event.pointerType === "touch") return;
-      const rect = section.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
-      const nx = (event.clientX - rect.left) / rect.width;
-      const ny = (event.clientY - rect.top) / rect.height;
-      px = Math.max(-1, Math.min(1, nx * 2 - 1));
-      py = Math.max(-1, Math.min(1, ny * 2 - 1));
-      mx = nx * 100;
-      my = ny * 100;
-      if (!raf) raf = requestAnimationFrame(apply);
-    };
-
-    const onLeave = () => {
-      px = 0;
-      py = 0;
-      mx = 52;
-      my = 42;
-      if (!raf) raf = requestAnimationFrame(apply);
-    };
-
-    section.addEventListener("pointermove", onMove, { passive: true });
-    section.addEventListener("pointerleave", onLeave);
-    return () => {
-      if (raf) cancelAnimationFrame(raf);
-      section.removeEventListener("pointermove", onMove);
-      section.removeEventListener("pointerleave", onLeave);
-      section.style.removeProperty("--hero-px");
-      section.style.removeProperty("--hero-py");
-      section.style.removeProperty("--hero-mx");
-      section.style.removeProperty("--hero-my");
-    };
-  }, []);
-
   const socialItems: GlassIconsItem[] = SOCIAL_LINKS.map((link) => {
     const glyph = (
       <svg width="21" height="21" aria-hidden="true">
@@ -106,6 +53,9 @@ export const Hero: React.FC<HeroProps> = React.memo(({ onOpenWeChat }) => {
       </svg>
     );
     const brand = socialBrand(link.id);
+    // A white plate needs a dark glyph; every other brand plate keeps the
+    // light default ink.
+    const glyphColor = brand.color.toLowerCase() === "#ffffff" ? "#09090b" : undefined;
 
     if (link.action === "wechat") {
       return {
@@ -113,6 +63,7 @@ export const Hero: React.FC<HeroProps> = React.memo(({ onOpenWeChat }) => {
         icon: glyph,
         label: link.label,
         color: brand.gradient,
+        iconColor: glyphColor,
         className: `social-${link.id}`,
         onClick: (event) => onOpenWeChat(event.currentTarget as HTMLElement),
       };
@@ -123,6 +74,7 @@ export const Hero: React.FC<HeroProps> = React.memo(({ onOpenWeChat }) => {
       icon: glyph,
       label: link.label,
       color: brand.gradient,
+      iconColor: glyphColor,
       className: `social-${link.id}`,
       href: link.url,
       target: "_blank",
@@ -131,13 +83,28 @@ export const Hero: React.FC<HeroProps> = React.memo(({ onOpenWeChat }) => {
 
   return (
     <section id="hero" className="snap-section section hero-section">
-      <SectionBackground variant="dot-field" />
-
       <div className="hero-art">
         <HalftoneReveal {...HERO_HALFTONE_PROPS} className="hero-art__portrait" />
-        <div className="hero-art__spot" aria-hidden="true" />
         <div className="hero-art__fade" aria-hidden="true" />
         <span className="sr-only">{t.hero.avatarAlt}</span>
+      </div>
+
+      {/* Monochrome light pillar: the seam between the standee and the copy. */}
+      <div className="hero-pillar" aria-hidden="true">
+        <LightPillar
+          topColor="#f4f4f5"
+          bottomColor="#a1a1aa"
+          intensity={0.85}
+          rotationSpeed={0.22}
+          pillarWidth={1.6}
+          pillarRotation={14}
+          glowAmount={0.0026}
+          bloom={0.6}
+          interactive
+          clickPulse
+          intro
+          quality="medium"
+        />
       </div>
 
       <div className="section-frame hero-content">
@@ -216,7 +183,7 @@ export const Hero: React.FC<HeroProps> = React.memo(({ onOpenWeChat }) => {
             hover="float"
             labels="hover"
             theme="dark"
-            tint="#f75c7e"
+            tint="#f4f4f5"
             tintOpacity={0.07}
             iconColor="#f4f4f5"
             intro
@@ -250,8 +217,8 @@ export const Hero: React.FC<HeroProps> = React.memo(({ onOpenWeChat }) => {
             title={t.hero.actions.contact}
             trackPointer
           >
-            <svg width="18" height="18" fill="currentColor" aria-hidden="true">
-              <use href="#icon-envelope" />
+            <svg width="18" height="18" fill="none" aria-hidden="true">
+              <use href="#icon-mail" />
             </svg>
             <span>{t.hero.actions.contact}</span>
           </SpecularButton>

@@ -120,9 +120,9 @@ export const SOCIAL_BRANDS: Record<string, SocialBrand> = {
     glow: "rgba(231, 233, 234, 0.26)",
   },
   xiaoheihe: {
-    color: "#fe5238",
-    gradient: "linear-gradient(135deg, #fe5238, #a52c1b)",
-    glow: "rgba(254, 82, 56, 0.34)",
+    color: "#ffffff",
+    gradient: "linear-gradient(135deg, #ffffff, #d4d4d8)",
+    glow: "rgba(255, 255, 255, 0.3)",
   },
   wechat: {
     color: "#07c160",
@@ -138,7 +138,7 @@ export const SOCIAL_BRANDS: Record<string, SocialBrand> = {
 
 export const socialBrand = (id: string): SocialBrand =>
   SOCIAL_BRANDS[id] ?? {
-    color: "#f75c7e",
-    gradient: "linear-gradient(135deg, #f75c7e, #7a2d40)",
-    glow: "rgba(247, 92, 126, 0.32)",
+    color: "#f4f4f5",
+    gradient: "linear-gradient(135deg, #f4f4f5, #52525b)",
+    glow: "rgba(244, 244, 245, 0.3)",
   };

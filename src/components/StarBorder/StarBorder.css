@@ -22,11 +22,14 @@
     0 8px 24px -16px rgba(0, 0, 0, 0.9);
 }
 
+/* Matches the BLEED constant in StarBorder.tsx: the canvas overhangs the
+   button so the star's bloom and dust are never clipped at the edge. */
 .star-border__fx {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  top: -48px;
+  left: -48px;
+  width: calc(100% + 96px);
+  height: calc(100% + 96px);
   pointer-events: none;
   z-index: -1;
 }
@@ -42,8 +45,8 @@
 .star-border--brighten:hover {
   box-shadow:
     inset 0 0 0 var(--sb-thickness, 1px) var(--sb-track, rgba(255, 255, 255, 0.14)),
-    0 0 0 1px rgba(247, 92, 126, 0.35),
-    0 12px 32px -16px rgba(247, 92, 126, 0.5);
+    0 0 0 1px rgba(244, 244, 245, 0.3),
+    0 12px 32px -16px rgba(244, 244, 245, 0.42);
   color: #ffffff;
 }
 
@@ -55,10 +58,4 @@
 .star-border:disabled {
   cursor: not-allowed;
   opacity: 0.5;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .star-border__fx {
-    /* static star was painted once; the canvas already holds it */
-  }
 }

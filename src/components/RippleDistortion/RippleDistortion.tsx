@@ -109,22 +109,26 @@ void main() {
   vec2 dir = vec2(sin(theta), cos(theta));
   vec2 push = dir * amount * uStrength;
 
-  vec3 color;
+  // The reveal samples the same undisplaced coordinates for both the
+  // grayscale base and the colour layer, so the two always register.
+  vec3 color = texture2D(uTexture, base + push).rgb;
   if (uDispersion > 0.001) {
     float split = uDispersion * 0.25;
     color.r = texture2D(uTexture, base + push * (1.0 + split)).r;
-    color.g = texture2D(uTexture, base + push).g;
     color.b = texture2D(uTexture, base + push * (1.0 - split)).b;
-  } else {
-    color = texture2D(uTexture, base + push).rgb;
   }
 
+  float luma = dot(color, vec3(0.2126, 0.7152, 0.0722));
   if (uGrayscale > 0.001) {
-    color = mix(color, vec3(dot(color, vec3(0.2126, 0.7152, 0.0722))), uGrayscale);
+    color = mix(color, vec3(luma), uGrayscale);
   }
 
   if (uTintAmount > 0.001) {
-    color = mix(color, color * uTint * 1.9, clamp(amount * 1.6, 0.0, 1.0) * uTintAmount);
+    // Tint the grayscale print toward uTint, then let the original colour
+    // through wherever the brush has passed (amount > 0).
+    float reach = smoothstep(0.0, 0.35, amount);
+    vec3 inked = mix(vec3(luma), uTint * (0.35 + luma * 1.15), uTintAmount);
+    color = mix(inked, color, reach);
   }
 
   if (uGlint > 0.001) {
@@ -307,6 +311,10 @@ const RippleDistortion = ({
       if (disposed) return;
       imageTexture.image = image;
       compositeUniforms.uTextureSize.value = [image.naturalWidth || 1, image.naturalHeight || 1];
+      // The crop maths depends on uTextureSize, so redraw once the real
+      // dimensions are known — otherwise the first frames keep the [1, 1]
+      // placeholder crop and the picture sits misregistered.
+      resizePending = true;
     };
     image.src = src;
 

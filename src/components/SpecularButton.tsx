@@ -160,7 +160,7 @@ export const SpecularButton: React.FC<SpecularButtonProps> = ({
         variant === "cta"
           ? isInk
             ? "248, 244, 236"
-            : "247, 92, 126"
+            : "244, 244, 245"
           : isInk
             ? "155, 74, 82"
             : "255, 255, 255";

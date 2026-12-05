@@ -15,19 +15,21 @@ library or hosted service.
 | --- | --- | --- | --- |
 | AnimatedContent (motion language) | https://www.reactbits.dev/animations/animated-content | `src/hooks/useScrollReveal.ts`, `.reveal` in `src/styles/index.css` | Reimplemented in CSS/IntersectionObserver; no GSAP code copied |
 | DotField | https://www.reactbits.dev/backgrounds/dot-field | `src/components/DotField/` | Verbatim port |
+| FlexCarousel | https://www.reactbits.dev/components/flex-carousel | `src/components/FlexCarousel.tsx` | Rewritten on raw WebGL2 instead of ogl; scroll-driven mode, caption panel and Visit button added; `focusOnClick` enlarge ported from upstream |
 | GlassSurface | https://www.reactbits.dev/components/glass-surface | `src/components/GlassSurface/` | Rewritten dependency-free: rounded-rect distance-field map, SVG-filter refraction with frosted fallback (no WebGL path, no arbitrary `shape`) |
 | GlassIcons | https://www.reactbits.dev/c/components/glass-icons | `src/components/GlassIcons/` | Verbatim port |
 | HalftoneReveal | https://www.reactbits.dev/animations/halftone-reveal | `src/components/HalftoneReveal/` | Drawing-buffer pixel budget; static image fallback on unavailable/lost WebGL context |
 | LetterGlitch | https://www.reactbits.dev/backgrounds/letter-glitch | `src/components/LetterGlitch/` | Verbatim port |
+| LightPillar | https://www.reactbits.dev/backgrounds/light-pillar | `src/components/LightPillar/` | Port of the upstream TypeScript source; Tailwind utility classes replaced with plain CSS, named export added |
 | LineSidebar | https://www.reactbits.dev/components/line-sidebar | `src/components/LineSidebar/` | Adapted: real anchors, controlled active state, right-rail layout, reduced-motion opt-out |
 | PillNav | https://www.reactbits.dev/components/pill-nav | `src/components/PillNav/` | Verbatim port |
-| RippleDistortion | https://www.reactbits.dev/c/animations/ripple-distortion | `src/components/RippleDistortion/` | Offscreen/background rendering pause; static image fallback on context loss |
+| RippleDistortion | https://www.reactbits.dev/c/animations/ripple-distortion | `src/components/RippleDistortion/` | Offscreen/background rendering pause; static image fallback on context loss; redraw after the texture decodes so the crop uses real dimensions; tint now reveals the source colour under the brush |
 | ScrambledText | https://www.reactbits.dev/text-animations/scrambled-text | `src/components/ScrambledText/` | Rewritten without GSAP/SplitText; same public props and behaviour; word-group wrapping |
 | ScrollReveal | https://www.reactbits.dev/text-animations/scroll-reveal | `src/components/ScrollReveal/` | Rewritten without GSAP/ScrollTrigger; enter-mode word/chars/lines reveal via IntersectionObserver + CSS transitions |
 | ScrollExpand (expansion math) | https://www.reactbits.dev/c/animations/scroll-expand | `src/components/ScrollTransitions.tsx` | Rewritten scroll driver; adapted clip-path/scale math only |
 | SlingButton | https://www.reactbits.dev/micro/sling-button | `src/components/SlingButton/` | Rewritten without Motion/Hugeicons; hand-written spring physics and inline SVG icon |
 | SpecularButton | https://www.reactbits.dev/c/components/specular-button | `src/components/SpecularButton.tsx` | Rewritten dependency-free on Canvas 2D; locked-highlight mode added |
-| StarBorder | https://www.reactbits.dev/components/star-border | `src/components/StarBorder/` | Rewritten dependency-free on Canvas 2D; hover-driven orbit, static under reduced motion |
+| StarBorder | https://www.reactbits.dev/components/star-border | `src/components/StarBorder/` | Port of the upstream Canvas 2D implementation; `as`/`theme`/`direction` dropped, `radius` exposed as `rounding`, explicit `href`/`target`/`rel`/`title`/`onClick` instead of `...rest` |
 | TechText | https://www.reactbits.dev/text-animations/tech-text | `src/components/TechText/` | Verbatim port of the upstream TypeScript source |
 | WakeSlider | https://www.reactbits.dev/micro/wake-slider | `src/components/WakeSlider/` | Rewritten without motion/react; spring + velocity integrator on one rAF, same markup/CSS contract |
 | WarpText | https://www.reactbits.dev/text-animations/warp-text | `src/components/WarpText/` | Verbatim port |

@@ -25,6 +25,10 @@ export interface GlassIconsItem {
   icon: ReactNode;
   label?: string;
   color?: string;
+  /** Per-item glyph colour; falls back to the global `iconColor` prop. Needed
+      when a single plate is light (e.g. a white brand plate) and the default
+      light ink would vanish against it. */
+  iconColor?: string;
   href?: string;
   target?: string;
   onClick?: (event: MouseEvent<HTMLElement>) => void;
@@ -1104,7 +1108,11 @@ const GlassIcons = ({
               }}
               className="glass-icon-face"
             >
-              <span className="glass-icon-glyph" aria-hidden="true">
+              <span
+                className="glass-icon-glyph"
+                aria-hidden="true"
+                style={item.iconColor ? { color: item.iconColor } : undefined}
+              >
                 {item.icon}
               </span>
             </span>

@@ -251,7 +251,7 @@ const link = (gl: WebGL2RenderingContext): Program | null => {
 
 export const SideRays = ({
   rayColor1 = "#e8e4ee",
-  rayColor2 = "#f75c7e",
+  rayColor2 = "#f4f4f5",
   blend = 0.28,
   origin = "top-right",
   speed = 1.6,

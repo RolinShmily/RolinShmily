@@ -70,7 +70,7 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
 
   useScrollLock(open);
 
-  const prelayerColors = ["#1c1c23", "#f75c7e"];
+  const prelayerColors = ["#1c1c23", "#52525b"];
 
   const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, item: StaggeredMenuNavItem) => {
     if (!item.external) {

@@ -53,7 +53,7 @@ export const OptionWheel: React.FC<OptionWheelProps> = ({
   onSelect,
   textColor = "#71717a",
   activeColor = "#f4f4f5",
-  accentColor = "#f75c7e",
+  accentColor = "#f4f4f5",
   side = "left",
   fontSize = 0.88,
   spacing = 2.15,

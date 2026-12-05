@@ -58,6 +58,6 @@
 }
 
 .glass-surface:focus-visible {
-  outline: 2px solid var(--accent-pink, #f75c7e);
+  outline: 2px solid var(--accent-pink, #f4f4f5);
   outline-offset: 3px;
 }

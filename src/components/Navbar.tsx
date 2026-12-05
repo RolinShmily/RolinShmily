@@ -19,6 +19,8 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenWeChat }) => {
   const desktop = useMediaQuery("(min-width: 1180px)");
   const activeSection = useActiveSection(SECTION_IDS);
 
+  // The resume page still ships in public/resume.html and stays reachable at
+  // /resume — it is just no longer surfaced in the navigation.
   const navItems = useMemo<StaggeredMenuNavItem[]>(
     () => [
       { id: "hero", label: t.nav.home, href: "#hero" },
@@ -26,7 +28,6 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenWeChat }) => {
       { id: "works", label: t.nav.works, href: "#works" },
       { id: "footer", label: t.nav.connect, href: "#footer" },
       { id: "blog", label: t.nav.blog, href: BLOG_URL, external: true },
-      { id: "resume", label: t.nav.resume, href: "/resume", external: true },
     ],
     [t.nav]
   );
@@ -44,10 +45,6 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenWeChat }) => {
   const openExternal = useCallback((id: string) => {
     if (id === "blog") {
       window.open(BLOG_URL, "_blank", "noopener,noreferrer");
-      return true;
-    }
-    if (id === "resume") {
-      window.open("/resume", "_blank", "noopener,noreferrer");
       return true;
     }
     return false;
@@ -73,7 +70,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenWeChat }) => {
               onSelect={handleWheelSelect}
               textColor="#6c6c78"
               activeColor="#f4f4f5"
-              accentColor="#f75c7e"
+              accentColor="#f4f4f5"
               side="left"
               fontSize={0.86}
               spacing={2.15}

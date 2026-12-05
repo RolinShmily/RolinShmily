@@ -47,7 +47,7 @@ export const LineSidebar: React.FC<LineSidebarProps> = ({
   items,
   activeId = null,
   onSelect,
-  accentColor = "#f75c7e",
+  accentColor = "#f4f4f5",
   textColor = "#6c6c78",
   markerColor = "#3f3f46",
   showIndex = true,

@@ -1,0 +1,19 @@
+/* LightPillar host. The upstream component ships Tailwind utility classes for
+   its own absolute fill; this port uses plain CSS so it works without a
+   Tailwind build. */
+.light-pillar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.light-pillar__canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}

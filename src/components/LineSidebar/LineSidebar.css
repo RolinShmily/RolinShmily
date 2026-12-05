@@ -1,7 +1,7 @@
 /* LineSidebar — right-rail section nav with proximity-driven hairlines. */
 
 .line-sidebar {
-  --accent-color: #f75c7e;
+  --accent-color: #f4f4f5;
   --text-color: #6c6c78;
   --marker-color: #3f3f46;
   --marker-length: 42px;

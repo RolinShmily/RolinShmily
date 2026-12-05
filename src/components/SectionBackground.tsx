@@ -45,13 +45,13 @@ export const SectionBackground: React.FC<SectionBackgroundProps> = React.memo(({
           dotRadius={1.35}
           dotSpacing={22}
           pattern="grid"
-          gradientFrom="#f75c7e"
+          gradientFrom="#f4f4f5"
           gradientTo="#f4f4f5"
           gradientAngle={135}
           cursorRadius={220}
           bulgeStrength={0.55}
           twist={0}
-          glowColor="#f75c7e"
+          glowColor="#f4f4f5"
           glowRadius={170}
           glowIntensity={0.5}
           baseOpacity={0.28}
@@ -67,7 +67,7 @@ export const SectionBackground: React.FC<SectionBackgroundProps> = React.memo(({
 
       {variant === "letter-glitch" && (
         <LetterGlitch
-          glitchColors={["#f75c7e", "#f4f4f5"]}
+          glitchColors={["#f4f4f5", "#f4f4f5"]}
           baseColor="#ffffff"
           fontSize={15}
           spacing={0.62}
@@ -92,7 +92,7 @@ export const SectionBackground: React.FC<SectionBackgroundProps> = React.memo(({
           scale={1.45}
           brightness={0.8}
           color1="#dcd9e8"
-          color2="#f75c7e"
+          color2="#f4f4f5"
           noiseFrequency={2.2}
           noiseAmplitude={0.92}
           bandHeight={0.24}
@@ -100,7 +100,7 @@ export const SectionBackground: React.FC<SectionBackgroundProps> = React.memo(({
           octaveDecay={0.14}
           layerOffset={0.42}
           colorSpeed={0.5}
-          spectrum={0.52}
+          spectrum={0}
           tilt={-3}
           enableMouseInteraction
           mouseInfluence={0.18}

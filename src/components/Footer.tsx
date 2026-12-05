@@ -65,8 +65,8 @@ export const Footer: React.FC<FooterProps> = ({ onOpenWeChat }) => {
             <RippleDistortion
               src="/assets/avatars/avatar-back-sketch.webp"
               grayscale
-              tint="#f75c7e"
-              tintAmount={0.3}
+              tint="#f4f4f5"
+              tintAmount={0.55}
               glint={0.5}
               brushSize={180}
               strength={0.16}
@@ -74,7 +74,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenWeChat }) => {
               rings={4}
               trigger="both"
               quality="medium"
-              focusY={0.96}
+              focusY={0.5}
               className="footer-ripple__canvas"
             />
           </Suspense>
@@ -88,21 +88,17 @@ export const Footer: React.FC<FooterProps> = ({ onOpenWeChat }) => {
             const label = t.socials[link.id] || link.label;
             const brand = socialBrand(link.id);
             const className = `footer-social-tag social-${link.id}`;
-            const glassStyle = {
-              "--brand-color": brand.color,
-              "--brand-glow": brand.glow,
-            } as React.CSSProperties;
-            const chip = (
-              <span
-                className="footer-social-tag__icon"
-                style={{ backgroundImage: brand.gradient, boxShadow: `0 0 14px ${brand.glow}` }}
-                aria-hidden="true"
-              >
-                <svg width="13" height="13">
+            const glassStyle = { "--brand-color": brand.color } as React.CSSProperties;
+            // Transparent glyph + label inside the glass; the brand colour is
+            // only the small solid circle in the top-right corner.
+            const glyph = (
+              <span className="footer-social-tag__icon" aria-hidden="true">
+                <svg width="16" height="16">
                   <use href={link.iconHref} />
                 </svg>
               </span>
             );
+            const dot = <span className="footer-social-tag__dot" aria-hidden="true" />;
 
             if (link.action === "wechat") {
               return (
@@ -128,8 +124,9 @@ export const Footer: React.FC<FooterProps> = ({ onOpenWeChat }) => {
                     }
                   }}
                 >
-                  {chip}
+                  {glyph}
                   <span className="footer-social-tag__label">{label}</span>
+                  {dot}
                 </GlassSurface>
               );
             }
@@ -150,8 +147,9 @@ export const Footer: React.FC<FooterProps> = ({ onOpenWeChat }) => {
                 title={label}
                 ariaLabel={label}
               >
-                {chip}
+                {glyph}
                 <span className="footer-social-tag__label">{label}</span>
+                {dot}
               </GlassSurface>
             );
           })}
@@ -164,8 +162,8 @@ export const Footer: React.FC<FooterProps> = ({ onOpenWeChat }) => {
             className="footer-contact-cta"
             title={t.hero.actions.contact}
           >
-            <svg width="18" height="18" fill="currentColor" aria-hidden="true">
-              <use href="#icon-envelope" />
+            <svg width="18" height="18" fill="none" aria-hidden="true">
+              <use href="#icon-mail" />
             </svg>
             <span>{t.hero.actions.contact}</span>
           </SpecularButton>
@@ -220,11 +218,6 @@ export const Footer: React.FC<FooterProps> = ({ onOpenWeChat }) => {
           onSend={scrollToTop}
           ariaLabel="Back to top"
           size={52}
-          padColor="rgba(16, 16, 20, 0.82)"
-          iconColor="#f4f4f5"
-          accentColor="#f75c7e"
-          wellColor="rgba(255, 255, 255, 0.07)"
-          bandColor="rgba(255, 255, 255, 0.28)"
           armAt={46}
           maxPull={150}
           particles={10}

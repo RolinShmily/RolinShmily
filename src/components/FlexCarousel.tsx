@@ -25,9 +25,15 @@ export interface FlexCarouselProps {
    * release (the page still owns the gesture).
    */
   progressSource?: () => number;
-  /** Fired when the active center card is activated while scrolled/dragged. */
-  onCardActivate?: (index: number) => void;
-  /** Fired when a project is explicitly opened (Visit action or second tap). */
+  /**
+   * Click the centered card to enlarge it in place (no frame, no modal), as in
+   * the original React Bits component. Clicking the enlarged card again fires
+   * `onOpen`; clicking anywhere else closes it.
+   */
+  focusOnClick?: boolean;
+  /** Fired when the centered card is selected (click, Enter or Space). */
+  onSelect?: (index: number, item: FlexCarouselItem) => void;
+  /** Fired when a project is explicitly opened (Visit action or the enlarged card). */
   onOpen?: (item: FlexCarouselItem) => void;
   className?: string;
   style?: CSSProperties;
@@ -64,8 +70,15 @@ interface Instance {
 
 const TAPS = 10;
 const PIXEL_BUDGET = 3.2e6;
+/** Spring stiffness of the focus (enlarge) animation, as in the original. */
+const FOCUS_STIFFNESS = 64;
 
 const wrap = (value: number, size: number) => ((((value + size / 2) % size) + size) % size) - size / 2;
+const clamp01 = (value: number) => Math.min(Math.max(value, 0), 1);
+const easeInOut = (value: number) => {
+  const t = clamp01(value);
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+};
 
 const CARD_VERTEX = `#version 300 es
 in vec2 aPos;
@@ -270,7 +283,8 @@ export const FlexCarousel: React.FC<FlexCarouselProps> = ({
   dispersion = 0.35,
   visitLabel = "Visit Project",
   progressSource,
-  onCardActivate,
+  focusOnClick = true,
+  onSelect,
   onOpen,
   className = "",
   style,
@@ -280,13 +294,16 @@ export const FlexCarousel: React.FC<FlexCarouselProps> = ({
   itemsRef.current = items;
   const progressRef = useRef(progressSource);
   progressRef.current = progressSource;
-  const onCardActivateRef = useRef(onCardActivate);
-  onCardActivateRef.current = onCardActivate;
+  const onSelectRef = useRef(onSelect);
+  onSelectRef.current = onSelect;
   const onOpenRef = useRef(onOpen);
   onOpenRef.current = onOpen;
+  const focusOnClickRef = useRef(focusOnClick);
+  focusOnClickRef.current = focusOnClick;
   const scrollMode = Boolean(progressSource);
   const controlsRef = useRef<{ step: (d: number) => void; goTo: (i: number) => void } | null>(null);
   const [active, setActive] = useState(0);
+  const [focusOpen, setFocusOpen] = useState(false);
   const [fallbackMode, setFallbackMode] = useState(false);
 
   const itemsKey = items.map((x) => x.src).join("|");
@@ -382,6 +399,11 @@ export const FlexCarousel: React.FC<FlexCarouselProps> = ({
     let energy = 0;
     let lastPos = 0;
     let instances: Instance[] = [];
+    let hover = "";
+    let lift = 1;
+    /** Focus (enlarge) state. `pending` is the index to enlarge once the
+     * carousel has finished centering a non-active card that was clicked. */
+    const focus = { index: -1, pending: -1, t: 0, v: 0, target: 0 };
 
     const pointer = {
       x: 0,
@@ -539,6 +561,26 @@ export const FlexCarousel: React.FC<FlexCarouselProps> = ({
       start();
     };
 
+    const openFocus = (index: number) => {
+      focus.index = index;
+      focus.pending = -1;
+      focus.target = 1;
+      setFocusOpen(true);
+      dirty = true;
+      start();
+    };
+
+    /** Returns true when a focus was open and has now been closed. */
+    const closeFocus = () => {
+      focus.pending = -1;
+      if (focus.target === 0) return false;
+      focus.target = 0;
+      setFocusOpen(false);
+      dirty = true;
+      start();
+      return true;
+    };
+
     controlsRef.current = { step: stepBy, goTo: goToIndex };
 
     let resizePending = true;
@@ -638,6 +680,13 @@ export const FlexCarousel: React.FC<FlexCarouselProps> = ({
         setActive(cur);
       }
 
+      // A flanking card was clicked: enlarge it once it has settled in the
+      // centre (original behaviour).
+      if (focus.pending >= 0 && mode === "spring" && Math.abs(goal - pos) < 1.5 && Math.abs(vel) < 30) {
+        if (cur === focus.pending) openFocus(cur);
+        else focus.pending = -1;
+      }
+
       const travel = Math.abs(pos - lastPos) / dt;
       lastPos = pos;
       const energyTarget = reducedMotion ? 0 : Math.min(travel / 2400, 1);
@@ -649,6 +698,25 @@ export const FlexCarousel: React.FC<FlexCarouselProps> = ({
           slots[i].ready = Math.min(1, slots[i].ready + dt / 0.35);
           animating = true;
         }
+      }
+
+      // Focus spring (critically damped), then the enlarged card's scale.
+      focus.v += (FOCUS_STIFFNESS * (focus.target - focus.t) - 2 * Math.sqrt(FOCUS_STIFFNESS) * focus.v) * dt;
+      focus.t += focus.v * dt;
+      if (Math.abs(focus.target - focus.t) < 0.0005 && Math.abs(focus.v) < 0.001) {
+        focus.t = focus.target;
+        focus.v = 0;
+      } else {
+        animating = true;
+      }
+      const focusAmount = clamp01(focus.t);
+      const focusEase = easeInOut(focusAmount);
+      const focusW = focus.index >= 0 && focus.index < n ? m.widths[focus.index] : m.cardH;
+      const focusScale = Math.max(1, Math.min(1.3, (height * 0.84) / m.cardH, (width * 0.92) / focusW));
+      const nextLift = 1 + (focusScale - 1) * focusEase;
+      if (Math.abs(nextLift - lift) > 0.0005) {
+        lift = nextLift;
+        container.style.setProperty("--flex-carousel-lift", lift.toFixed(4));
       }
 
       if (dirty || animating || pointer.dragging) {
@@ -675,18 +743,32 @@ export const FlexCarousel: React.FC<FlexCarouselProps> = ({
         const homeX = width / 2;
         const homeY = height / 2;
 
-        const draws: { i: number; rel: number; x: number; cw: number; ch: number }[] = [];
+        const draws: { i: number; rel: number; x: number; cw: number; ch: number; alpha: number }[] = [];
         for (let i = 0; i < n; i++) {
           const w = m.widths[i];
           const baseRel = wrap(m.centers[i] - pos, m.loop);
           for (let k = -2; k <= 2; k++) {
             const rel = baseRel + k * m.loop;
             if (Math.abs(rel) - w / 2 > width + 60) continue;
-            const x = homeX + rel;
-            const cw = w * shrink;
-            const ch = m.cardH * shrink;
+            let x = homeX + rel;
+            let scale = shrink;
+            let alpha = 1;
+            if (focusAmount > 0) {
+              if (i === focus.index && Math.abs(rel) < w) {
+                scale *= 1 + (focusScale - 1) * focusEase;
+              } else {
+                // Neighbours part sideways and fade out, further ones first.
+                const order = Math.min(Math.abs(rel) / width, 1) * 0.25;
+                const part = easeInOut(focusAmount * 1.25 - order);
+                x += Math.sign(rel) * part * width * 0.7;
+                alpha *= 1 - part;
+              }
+            }
+            const cw = w * scale;
+            const ch = m.cardH * scale;
+            if (alpha <= 0.001) continue;
             if (x + cw / 2 < -60 || x - cw / 2 > width + 60) continue;
-            draws.push({ i, rel, x, cw, ch });
+            draws.push({ i, rel, x, cw, ch, alpha });
           }
         }
         draws.sort((a, b) => Math.abs(b.rel) - Math.abs(a.rel));
@@ -698,7 +780,7 @@ export const FlexCarousel: React.FC<FlexCarouselProps> = ({
           gl.uniform4f(cu.uRect, draw.x, homeY, draw.cw + 2, draw.ch + 2);
           gl.uniform2f(cu.uSize, draw.cw, draw.ch);
           gl.uniform2f(cu.uImage, slot.image[0], slot.image[1]);
-          gl.uniform1f(cu.uAlpha, reducedMotion ? 1 : slot.ready);
+          gl.uniform1f(cu.uAlpha, (reducedMotion ? 1 : slot.ready) * draw.alpha);
           gl.uniform1f(cu.uReady, slot.ready);
           gl.uniform1f(cu.uShift, reducedMotion ? 0 : Math.max(-1, Math.min(1, draw.rel / (width * 0.75))));
           gl.uniform3f(cu.uPlaceholder, slot.color[0], slot.color[1], slot.color[2]);
@@ -745,8 +827,23 @@ export const FlexCarousel: React.FC<FlexCarouselProps> = ({
         gl.uniform1f(lu.uFlow, (reducedMotion ? 0 : bend * narrowFactor) * (halfW + halfH) * 0.44);
         gl.uniform1f(lu.uCurl, 0.0);
         gl.uniform1f(lu.uDispersion, (reducedMotion ? 0 : dispersion * narrowFactor) * 0.11);
-        gl.uniform1f(lu.uStrength, 1.0);
+        gl.uniform1f(lu.uStrength, 1 - focusEase);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
+      }
+
+      // Cursor affordance: zoom-in over a card, zoom-out while enlarged.
+      let nextHover = "";
+      if (pointer.over && !pointer.dragging && focusOnClickRef.current) {
+        const hit = instances.find(
+          (inst) => pointer.x >= inst.x0 && pointer.x <= inst.x1 && pointer.y >= inst.y0 && pointer.y <= inst.y1
+        );
+        if (focus.target > 0) nextHover = "close";
+        else if (hit) nextHover = "open";
+      }
+      if (nextHover !== hover) {
+        hover = nextHover;
+        if (hover) container.setAttribute("data-hover", hover);
+        else container.removeAttribute("data-hover");
       }
 
       if (visible && (animating || dirty || pointer.down)) {
@@ -812,6 +909,7 @@ export const FlexCarousel: React.FC<FlexCarouselProps> = ({
             pointer.dragging = true;
             pointer.startX = x;
             pointer.startPos = pos;
+            closeFocus();
             try {
               container.setPointerCapture(e.pointerId);
             } catch {
@@ -868,23 +966,40 @@ export const FlexCarousel: React.FC<FlexCarouselProps> = ({
         return;
       }
 
-      // Scroll mode's click handling runs through onStageClick (two-stage
-      // preview flow); a plain tap here must not also hit-test.
+      // Scroll mode's click handling runs through onStageClick; a plain tap
+      // here must not also hit-test.
       if (scrollMode) return;
 
-      // Click hit-test: flanking card -> center it; active center card -> open link
+      // Click hit-test. While a card is enlarged: clicking it opens the
+      // project, clicking anywhere else just closes the focus.
       const [x, y] = localPt(e);
       const hit = instances.find((inst) => x >= inst.x0 && x <= inst.x1 && y >= inst.y0 && y <= inst.y1);
+      if (focus.target > 0) {
+        if (hit && hit.index === focus.index) {
+          const targetItem = itemsRef.current[hit.index];
+          if (targetItem) onOpenRef.current?.(targetItem);
+        }
+        closeFocus();
+        return;
+      }
       if (!hit) return;
       if (hit.index === activeIndex && Math.abs(goal - pos) < 3) {
         const targetItem = itemsRef.current[hit.index];
-        if (targetItem) onOpenRef.current?.(targetItem);
+        if (targetItem) onSelectRef.current?.(hit.index, targetItem);
+        if (focusOnClickRef.current) openFocus(hit.index);
       } else {
         const rel = (hit.x0 + hit.x1) / 2 - width / 2;
         goal = snapPoint(m, pos + rel);
         mode = "spring";
+        if (focusOnClickRef.current) focus.pending = hit.index;
         start();
       }
+    };
+
+    const onPointerLeave = () => {
+      pointer.over = false;
+      dirty = true;
+      start();
     };
 
     const onWheel = (e: WheelEvent) => {
@@ -908,10 +1023,27 @@ export const FlexCarousel: React.FC<FlexCarouselProps> = ({
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "ArrowRight") {
         e.preventDefault();
+        closeFocus();
         stepBy(1);
       } else if (e.key === "ArrowLeft") {
         e.preventDefault();
+        closeFocus();
         stepBy(-1);
+      } else if (e.key === "Escape") {
+        if (closeFocus()) e.preventDefault();
+      } else if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        if (focus.target > 0) {
+          // Second activation of the enlarged card opens the project.
+          const targetItem = activeIndex >= 0 ? itemsRef.current[activeIndex] : undefined;
+          if (targetItem) onOpenRef.current?.(targetItem);
+          closeFocus();
+          return;
+        }
+        if (activeIndex < 0) return;
+        const targetItem = itemsRef.current[activeIndex];
+        if (targetItem) onSelectRef.current?.(activeIndex, targetItem);
+        if (focusOnClickRef.current) openFocus(activeIndex);
       }
     };
 
@@ -926,15 +1058,25 @@ export const FlexCarousel: React.FC<FlexCarouselProps> = ({
     };
 
     // Scroll-driven mode keeps the center-card click shortcut, but the click is
-    // now a "stage one" event: it surfaces the card for a preview rather than
-    // opening the project directly (two-stage click, owned by Works).
+    // two-stage: the first one enlarges the card in place, the second one on the
+    // enlarged card opens the project. Clicking anywhere else closes the focus.
     const onStageClick = (e: MouseEvent) => {
       if (performance.now() - lastDragEnd < 160) return;
       if (e.target instanceof Element && e.target.closest("a, button")) return;
       const [x, y] = localPt(e);
       const hit = instances.find((inst) => x >= inst.x0 && x <= inst.x1 && y >= inst.y0 && y <= inst.y1);
+      if (focus.target > 0) {
+        if (hit && hit.index === focus.index) {
+          const targetItem = itemsRef.current[hit.index];
+          if (targetItem) onOpenRef.current?.(targetItem);
+        }
+        closeFocus();
+        return;
+      }
       if (!hit || hit.index !== activeIndex) return;
-      onCardActivateRef.current?.(hit.index);
+      const targetItem = itemsRef.current[hit.index];
+      if (targetItem) onSelectRef.current?.(hit.index, targetItem);
+      if (focusOnClickRef.current) openFocus(hit.index);
     };
 
     const ro = new ResizeObserver(() => {
@@ -969,11 +1111,18 @@ export const FlexCarousel: React.FC<FlexCarouselProps> = ({
       container.addEventListener("pointerup", onPointerUp);
       container.addEventListener("pointercancel", onPointerUp);
       container.addEventListener("wheel", onWheel, { passive: false });
-      container.addEventListener("keydown", onKeyDown);
     }
+    // Keyboard and hover state apply in both modes.
+    container.addEventListener("keydown", onKeyDown);
+    container.addEventListener("pointerleave", onPointerLeave);
 
     slots = itemsRef.current.map(makeSlot);
     resnap = true;
+    focus.target = 0;
+    focus.t = 0;
+    focus.v = 0;
+    focus.pending = -1;
+    setFocusOpen(false);
     start();
 
     return () => {
@@ -988,6 +1137,7 @@ export const FlexCarousel: React.FC<FlexCarouselProps> = ({
       container.removeEventListener("pointermove", onPointerMove);
       container.removeEventListener("pointerup", onPointerUp);
       container.removeEventListener("pointercancel", onPointerUp);
+      container.removeEventListener("pointerleave", onPointerLeave);
       container.removeEventListener("wheel", onWheel);
       container.removeEventListener("keydown", onKeyDown);
       slots.forEach((s) => s.dispose());
@@ -1077,7 +1227,7 @@ export const FlexCarousel: React.FC<FlexCarouselProps> = ({
       </div>
 
       {current && (
-        <div className="flex-carousel__info">
+        <div className="flex-carousel__info" data-focus={focusOpen ? "open" : undefined}>
           <div className="flex-carousel__meta-row">
             <span className="flex-carousel__count">
               <Digits value={active + 1} />
@@ -1098,13 +1248,14 @@ export const FlexCarousel: React.FC<FlexCarouselProps> = ({
               <StarBorder
                 onClick={() => onOpenRef.current?.(current)}
                 className="fc-visit-btn"
-                color="#f75c7e"
-                rounding={14}
-                trailLength={0.24}
+                color="#ffffff"
+                sparkle
+                clickPulse
+                duration={4}
+                trailLength={0.3}
                 stars={1}
-                glow={0.55}
-                backgroundColor="rgba(13,13,17,0.72)"
-                textColor="#f4f4f5"
+                glow={0.6}
+                rounding={12}
               >
                 <span>{visitLabel}</span>
                 <svg width="14" height="14" strokeWidth="2.2" aria-hidden="true">
