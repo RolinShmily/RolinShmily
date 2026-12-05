@@ -1,9 +1,12 @@
-import React, { Fragment, forwardRef } from "react";
+import React, { Fragment, forwardRef, lazy, Suspense } from "react";
 import { useI18n } from "../i18n/context";
-import { SideRays } from "./SideRays";
+import { LightRays } from "./LightRays";
 import ScrollReveal from "./ScrollReveal/ScrollReveal";
 import { ABOUT_LINKS } from "../data/aboutLinks";
+import { useMediaQuery } from "../hooks/useMediaQuery";
 import type { AboutLinkKey } from "../i18n/types";
+
+const TechText = lazy(() => import("./TechText/TechText"));
 
 /**
  * Natural running paragraphs (antfu.me style) with inline icon+label links.
@@ -60,42 +63,77 @@ function renderNarrative(text: string, keyPrefix: string) {
 }
 
 /**
- * SideRays washes in from the top-right behind the whole section. The heading
- * is plain text — no canvas component — and shares Works' top anchor and frame
- * width so the two section titles line up. The narrative is a simple running
- * column of paragraphs, each wrapped in ScrollReveal so the words rise +
- * unblur as they scroll in.
+ * A central LightRays beam drops in from above the section. The heading is the
+ * same TechText wordmark Works uses — identical props, box and top anchor — so
+ * the two section titles line up in style and in vertical position. The
+ * narrative is a simple running column of paragraphs, each wrapped in
+ * ScrollReveal so the words rise + unblur as they scroll in.
  */
 export const About: React.FC = () => {
   const { t } = useI18n();
+  const compact = useMediaQuery("(max-width: 700px)");
+  const wide = useMediaQuery("(min-width: 901px)");
 
   return (
     <section id="about" className="snap-section section about-section" aria-labelledby="about-title">
       <div className="about-rays" aria-hidden="true">
-        <SideRays
-          origin="top-right"
-          rayColor1="#f4f4f5"
-          rayColor2="#a1a1aa"
-          blend={0.3}
-          speed={1.05}
-          intensity={1.5}
-          spread={2.1}
-          density={3.6}
-          sharpness={0.4}
-          falloff={1.35}
-          glow={1.1}
+        <LightRays
+          raysOrigin="top-center"
+          raysColor="#f4f4f5"
+          raysSpeed={0.7}
+          lightSpread={0.8}
+          rayLength={2.2}
+          rayDensity={1.05}
+          raySharpness={0.32}
+          glow={0.5}
+          haze={0.28}
+          atmosphere={0.28}
+          intensity={0.8}
           saturation={0.2}
-          dust={0.06}
           followMouse={false}
-          opacity={0.7}
+          cursorShadow={false}
+          opacity={0.5}
         />
       </div>
 
       <div className="about-frame">
         <header className="about-head">
-          <h2 id="about-title" className="section-title about-title">
-            {t.about.title}
-          </h2>
+          <div className="about-head__title">
+            <h2 id="about-title" className="sr-only">
+              {t.about.title}
+            </h2>
+            <div className="about-tech-text" aria-hidden="true">
+              <Suspense fallback={<span className="about-title-fallback">{t.about.title}</span>}>
+                <TechText
+                  text={t.about.title}
+                  fontFamily={'"Inter Variable", system-ui, sans-serif'}
+                  fontWeight={700}
+                  fontSize={compact ? 64 : 132}
+                  letterSpacing={-0.04}
+                  color="#f4f4f5"
+                  accentColor="#f4f4f5"
+                  align="left"
+                  reach={220}
+                  softness={0.75}
+                  dashLength={5}
+                  dashGap={4}
+                  strokeWidth={1.4}
+                  lineStyle="dashed"
+                  reveal="letter"
+                  specks={12}
+                  selection={false}
+                  labels={false}
+                  draggable={wide}
+                  bounce={0.45}
+                  sweep
+                  speed={1}
+                  clickKick
+                  intro="type"
+                  introDuration={1.6}
+                />
+              </Suspense>
+            </div>
+          </div>
         </header>
 
         <div className="about-narrative">

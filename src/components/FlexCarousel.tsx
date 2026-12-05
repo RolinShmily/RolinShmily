@@ -21,19 +21,28 @@ export interface FlexCarouselProps {
   /**
    * When provided, the carousel becomes scroll-driven: vertical page scroll
    * (0..1 returned by the getter) maps to the horizontal travel. Horizontal
-   * pointer drags temporarily take over and ease back to the scroll target on
-   * release (the page still owns the gesture).
+   * pointer drags take over and report where they landed through
+   * `onDragProgress`, so the page can move its scroll to match.
    */
   progressSource?: () => number;
   /**
+   * Scroll-driven mode only. Fired while a horizontal drag is in progress and
+   * once more with the settled landing point on release, both as 0..1 along the
+   * same axis `progressSource` reports. The page is expected to seek its scroll
+   * position to match — without that the gallery snaps back on release, because
+   * the page still owns the authoritative progress.
+   */
+  onDragProgress?: (progress: number) => void;
+  /**
    * Click the centered card to enlarge it in place (no frame, no modal), as in
-   * the original React Bits component. Clicking the enlarged card again fires
-   * `onOpen`; clicking anywhere else closes it.
+   * the original React Bits component. Clicking the enlarged card again shrinks
+   * it back; clicking anywhere else closes it. Opening the project is left to
+   * the Visit button.
    */
   focusOnClick?: boolean;
   /** Fired when the centered card is selected (click, Enter or Space). */
   onSelect?: (index: number, item: FlexCarouselItem) => void;
-  /** Fired when a project is explicitly opened (Visit action or the enlarged card). */
+  /** Fired when a project is explicitly opened (Visit action). */
   onOpen?: (item: FlexCarouselItem) => void;
   className?: string;
   style?: CSSProperties;
@@ -283,6 +292,7 @@ export const FlexCarousel: React.FC<FlexCarouselProps> = ({
   dispersion = 0.35,
   visitLabel = "Visit Project",
   progressSource,
+  onDragProgress,
   focusOnClick = true,
   onSelect,
   onOpen,
@@ -294,6 +304,8 @@ export const FlexCarousel: React.FC<FlexCarouselProps> = ({
   itemsRef.current = items;
   const progressRef = useRef(progressSource);
   progressRef.current = progressSource;
+  const onDragProgressRef = useRef(onDragProgress);
+  onDragProgressRef.current = onDragProgress;
   const onSelectRef = useRef(onSelect);
   onSelectRef.current = onSelect;
   const onOpenRef = useRef(onOpen);
@@ -386,6 +398,14 @@ export const FlexCarousel: React.FC<FlexCarouselProps> = ({
     /** When a manual drag ends, ignore the trailing click for a short window so
      * a drag that settles on the center card doesn't also run stage one. */
     let lastDragEnd = 0;
+    /** True from the moment a scroll-mode drag starts until the page scroll it
+     * asked for has landed. While set, the frame loop must not overwrite `goal`
+     * from `progressTarget` — that read is still the pre-drag value until the
+     * page has caught up, and letting it in would yank the gallery back. */
+    let dragOwned = false;
+    /** Deadline for `dragOwned`, so a page that cannot seek (no scroll travel,
+     * reduced motion, a detached section) still hands control back. */
+    let dragOwnedUntil = 0;
     let mode: "spring" | "wheel" = "spring";
     let wheelAt = 0;
     let raf = 0;
@@ -512,6 +532,18 @@ export const FlexCarousel: React.FC<FlexCarouselProps> = ({
       return first + readProgress() * (last - first);
     };
 
+    /**
+     * Exact inverse of `progressTarget`: a position along the track back to the
+     * 0..1 progress the page reports. `centers` is an arithmetic progression and
+     * `progressTarget` is affine in the page progress, so this round-trips.
+     */
+    const progressFromPos = (m: Metrics, at: number): number => {
+      const first = m.centers[0] ?? 0;
+      const last = m.centers[m.centers.length - 1] ?? first;
+      const span = last - first;
+      return span > 0 ? clamp01((at - first) / span) : 0;
+    };
+
     const nearest = (m: Metrics, at: number) => {
       let best = 0;
       let bestDist = Infinity;
@@ -631,9 +663,16 @@ export const FlexCarousel: React.FC<FlexCarouselProps> = ({
       // Re-read the page progress every frame while scroll-driven. Scroll
       // events can be coalesced or dropped during big programmatic jumps;
       // sampling here guarantees the gallery converges on the true position.
-      // A manual pointer drag temporarily takes over (goal set by the drag
-      // handler); the published progress resumes on release.
-      if (scrollMode && !pointer.dragging) goal = progressTarget(m);
+      // A manual pointer drag takes over for as long as `dragOwned` holds —
+      // including the frames after release, until the page scroll the drag
+      // requested has actually landed.
+      if (scrollMode && !pointer.dragging) {
+        if (dragOwned) {
+          const target = progressTarget(m);
+          if (Math.abs(target - goal) < 0.5 || now > dragOwnedUntil) dragOwned = false;
+        }
+        if (!dragOwned) goal = progressTarget(m);
+      }
 
       if (mode === "wheel" && now - wheelAt > 140) {
         goal = snapPoint(m, goal);
@@ -909,6 +948,7 @@ export const FlexCarousel: React.FC<FlexCarouselProps> = ({
             pointer.dragging = true;
             pointer.startX = x;
             pointer.startPos = pos;
+            if (scrollMode) dragOwned = true;
             closeFocus();
             try {
               container.setPointerCapture(e.pointerId);
@@ -922,6 +962,11 @@ export const FlexCarousel: React.FC<FlexCarouselProps> = ({
           pos = pointer.startPos - (x - pointer.startX);
           goal = pos;
           vel = 0;
+          if (scrollMode) {
+            // Drive the page along with the drag so the scroll position — the
+            // authoritative progress — ends up where the pointer left it.
+            onDragProgressRef.current?.(progressFromPos(calcMetrics(), pos));
+          }
           const now = performance.now();
           pointer.samples.push({ x, t: now });
           while (pointer.samples.length > 2 && now - pointer.samples[0].t > 100) pointer.samples.shift();
@@ -939,12 +984,21 @@ export const FlexCarousel: React.FC<FlexCarouselProps> = ({
       if (pointer.dragging) {
         pointer.dragging = false;
         if (scrollMode) {
-          // In scroll mode the page owns the gesture: a manual drag only
-          // temporarily takes over. On release, ease back to the scroll target
-          // without flinging momentum into the page scroll.
+          // In scroll mode the page owns the gesture, so the drag settles on the
+          // nearest card and hands that position to the page; the page then
+          // scrolls there and `progressTarget` agrees with where we landed.
+          // No fling: momentum would move the gallery past the card the user
+          // stopped on.
+          const landing = snapPoint(m, pos);
+          goal = landing;
           vel = 0;
           mode = "spring";
           lastDragEnd = performance.now();
+          onDragProgressRef.current?.(progressFromPos(m, landing));
+          // Stay in control until the page has caught up (or a short grace
+          // period passes, in case it can't).
+          dragOwned = true;
+          dragOwnedUntil = lastDragEnd + 400;
           start();
           return;
         }
@@ -970,15 +1024,11 @@ export const FlexCarousel: React.FC<FlexCarouselProps> = ({
       // here must not also hit-test.
       if (scrollMode) return;
 
-      // Click hit-test. While a card is enlarged: clicking it opens the
-      // project, clicking anywhere else just closes the focus.
+      // Click hit-test. While a card is enlarged, any click shrinks it back —
+      // opening the project is the Visit button's job.
       const [x, y] = localPt(e);
       const hit = instances.find((inst) => x >= inst.x0 && x <= inst.x1 && y >= inst.y0 && y <= inst.y1);
       if (focus.target > 0) {
-        if (hit && hit.index === focus.index) {
-          const targetItem = itemsRef.current[hit.index];
-          if (targetItem) onOpenRef.current?.(targetItem);
-        }
         closeFocus();
         return;
       }
@@ -1034,9 +1084,7 @@ export const FlexCarousel: React.FC<FlexCarouselProps> = ({
       } else if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
         if (focus.target > 0) {
-          // Second activation of the enlarged card opens the project.
-          const targetItem = activeIndex >= 0 ? itemsRef.current[activeIndex] : undefined;
-          if (targetItem) onOpenRef.current?.(targetItem);
+          // Second activation of the enlarged card puts it back.
           closeFocus();
           return;
         }
@@ -1051,25 +1099,23 @@ export const FlexCarousel: React.FC<FlexCarouselProps> = ({
     const onScroll = () => {
       if (!alive) return;
       const m = calcMetrics();
-      goal = progressTarget(m);
+      // While a drag owns the gallery, the scroll events arriving are the ones
+      // that drag itself caused — they must not reset `goal` mid-flight.
+      if (!dragOwned) goal = progressTarget(m);
       mode = "spring";
       dirty = true;
       start();
     };
 
-    // Scroll-driven mode keeps the center-card click shortcut, but the click is
-    // two-stage: the first one enlarges the card in place, the second one on the
-    // enlarged card opens the project. Clicking anywhere else closes the focus.
+    // Scroll-driven mode keeps the center-card click shortcut: the first click
+    // enlarges the card in place, a second click anywhere shrinks it back.
+    // Opening the project is left to the Visit button.
     const onStageClick = (e: MouseEvent) => {
       if (performance.now() - lastDragEnd < 160) return;
       if (e.target instanceof Element && e.target.closest("a, button")) return;
       const [x, y] = localPt(e);
       const hit = instances.find((inst) => x >= inst.x0 && x <= inst.x1 && y >= inst.y0 && y <= inst.y1);
       if (focus.target > 0) {
-        if (hit && hit.index === focus.index) {
-          const targetItem = itemsRef.current[hit.index];
-          if (targetItem) onOpenRef.current?.(targetItem);
-        }
         closeFocus();
         return;
       }

@@ -3,7 +3,7 @@ import { SpecularButton } from "./SpecularButton";
 import { GlassSurface } from "./GlassSurface/GlassSurface";
 import GlassIcons, { type GlassIconsItem } from "./GlassIcons/GlassIcons";
 import HalftoneReveal from "./HalftoneReveal/HalftoneReveal";
-import { LightPillar } from "./LightPillar/LightPillar";
+import { SideRays } from "./SideRays";
 import { SOCIAL_LINKS, socialBrand } from "../data/socials";
 import { HERO_HALFTONE_PROPS } from "../data/heroPortrait";
 import { prefersReducedMotion } from "../utils/motion";
@@ -83,28 +83,33 @@ export const Hero: React.FC<HeroProps> = React.memo(({ onOpenWeChat }) => {
 
   return (
     <section id="hero" className="snap-section section hero-section">
+      {/* Right-side ray wash. Sits above the standee (an opaque canvas) and
+          below the copy. followMouse stays off so the rays never compete with
+          the halftone brush for the pointer. */}
+      <div className="hero-rays" aria-hidden="true">
+        <SideRays
+          origin="top-right"
+          rayColor1="#f4f4f5"
+          rayColor2="#a1a1aa"
+          blend={0.3}
+          speed={1.05}
+          intensity={1.5}
+          spread={2.1}
+          density={3.6}
+          sharpness={0.4}
+          falloff={1.35}
+          glow={1.1}
+          saturation={0.2}
+          dust={0.05}
+          followMouse={false}
+          opacity={0.55}
+        />
+      </div>
+
       <div className="hero-art">
         <HalftoneReveal {...HERO_HALFTONE_PROPS} className="hero-art__portrait" />
         <div className="hero-art__fade" aria-hidden="true" />
         <span className="sr-only">{t.hero.avatarAlt}</span>
-      </div>
-
-      {/* Monochrome light pillar: the seam between the standee and the copy. */}
-      <div className="hero-pillar" aria-hidden="true">
-        <LightPillar
-          topColor="#f4f4f5"
-          bottomColor="#a1a1aa"
-          intensity={0.85}
-          rotationSpeed={0.22}
-          pillarWidth={1.6}
-          pillarRotation={14}
-          glowAmount={0.0026}
-          bloom={0.6}
-          interactive
-          clickPulse
-          intro
-          quality="medium"
-        />
       </div>
 
       <div className="section-frame hero-content">
@@ -217,10 +222,12 @@ export const Hero: React.FC<HeroProps> = React.memo(({ onOpenWeChat }) => {
             title={t.hero.actions.contact}
             trackPointer
           >
-            <svg width="18" height="18" fill="none" aria-hidden="true">
-              <use href="#icon-mail" />
-            </svg>
             <span>{t.hero.actions.contact}</span>
+            <span className="cta-mail-wrap">
+              <svg width="18" height="18" fill="none" aria-hidden="true">
+                <use href="#icon-mail" />
+              </svg>
+            </span>
           </SpecularButton>
         </div>
       </div>

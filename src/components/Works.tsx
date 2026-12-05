@@ -116,7 +116,7 @@ export const Works: React.FC = () => {
             <SideRays
               origin="top-right"
               rayColor1="#e6e4ec"
-              rayColor2="#f4f4f5"
+              rayColor2="#f75c7e"
               blend={0.32}
               speed={1.05}
               intensity={0.72}
@@ -178,6 +178,7 @@ export const Works: React.FC = () => {
             items={carouselItems}
             visitLabel={t.works.visit}
             progressSource={progressSource}
+            onDragProgress={(p) => onSeek(p * 100)}
             focusOnClick
             onOpen={openProject}
             cardHeight={0.74}

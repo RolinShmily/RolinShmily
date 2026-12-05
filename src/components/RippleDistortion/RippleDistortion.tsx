@@ -109,27 +109,27 @@ void main() {
   vec2 dir = vec2(sin(theta), cos(theta));
   vec2 push = dir * amount * uStrength;
 
-  // The reveal samples the same undisplaced coordinates for both the
-  // grayscale base and the colour layer, so the two always register.
-  vec3 color = texture2D(uTexture, base + push).rgb;
+  // One texture, two layers. The source is the coloured original; the base
+  // layer is that same image desaturated (and optionally tinted), and the
+  // brush pushes the colour back through. Both layers read the same
+  // undisplaced coordinates, so they always register.
+  vec3 raw = texture2D(uTexture, base + push).rgb;
   if (uDispersion > 0.001) {
     float split = uDispersion * 0.25;
-    color.r = texture2D(uTexture, base + push * (1.0 + split)).r;
-    color.b = texture2D(uTexture, base + push * (1.0 - split)).b;
+    raw.r = texture2D(uTexture, base + push * (1.0 + split)).r;
+    raw.b = texture2D(uTexture, base + push * (1.0 - split)).b;
   }
 
-  float luma = dot(color, vec3(0.2126, 0.7152, 0.0722));
-  if (uGrayscale > 0.001) {
-    color = mix(color, vec3(luma), uGrayscale);
-  }
+  float luma = dot(raw, vec3(0.2126, 0.7152, 0.0722));
+  vec3 baseLayer = mix(raw, vec3(luma), uGrayscale);
 
   if (uTintAmount > 0.001) {
-    // Tint the grayscale print toward uTint, then let the original colour
-    // through wherever the brush has passed (amount > 0).
-    float reach = smoothstep(0.0, 0.35, amount);
-    vec3 inked = mix(vec3(luma), uTint * (0.35 + luma * 1.15), uTintAmount);
-    color = mix(inked, color, reach);
+    baseLayer = mix(baseLayer, uTint * (0.35 + luma * 1.15), uTintAmount);
   }
+
+  // Wherever the brush has passed (amount > 0), the colour original shows.
+  float reach = smoothstep(0.0, 0.35, amount);
+  vec3 color = mix(baseLayer, raw, reach);
 
   if (uGlint > 0.001) {
     float ex = texture2D(uDisplacement, vUv + vec2(uTexel.x, 0.0)).r - texture2D(uDisplacement, vUv - vec2(uTexel.x, 0.0)).r;

@@ -65,8 +65,8 @@ export const Footer: React.FC<FooterProps> = ({ onOpenWeChat }) => {
             <RippleDistortion
               src="/assets/avatars/avatar-back-sketch.webp"
               grayscale
-              tint="#f4f4f5"
-              tintAmount={0.55}
+              tint="#f75c7e"
+              tintAmount={0.35}
               glint={0.5}
               brushSize={180}
               strength={0.16}
@@ -74,7 +74,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenWeChat }) => {
               rings={4}
               trigger="both"
               quality="medium"
-              focusY={0.5}
+              focusY={0.9}
               className="footer-ripple__canvas"
             />
           </Suspense>
@@ -162,10 +162,12 @@ export const Footer: React.FC<FooterProps> = ({ onOpenWeChat }) => {
             className="footer-contact-cta"
             title={t.hero.actions.contact}
           >
-            <svg width="18" height="18" fill="none" aria-hidden="true">
-              <use href="#icon-mail" />
-            </svg>
             <span>{t.hero.actions.contact}</span>
+            <span className="cta-mail-wrap">
+              <svg width="18" height="18" fill="none" aria-hidden="true">
+                <use href="#icon-mail" />
+              </svg>
+            </span>
           </SpecularButton>
         </div>
       </div>

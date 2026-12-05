@@ -20,7 +20,6 @@ library or hosted service.
 | GlassIcons | https://www.reactbits.dev/c/components/glass-icons | `src/components/GlassIcons/` | Verbatim port |
 | HalftoneReveal | https://www.reactbits.dev/animations/halftone-reveal | `src/components/HalftoneReveal/` | Drawing-buffer pixel budget; static image fallback on unavailable/lost WebGL context |
 | LetterGlitch | https://www.reactbits.dev/backgrounds/letter-glitch | `src/components/LetterGlitch/` | Verbatim port |
-| LightPillar | https://www.reactbits.dev/backgrounds/light-pillar | `src/components/LightPillar/` | Port of the upstream TypeScript source; Tailwind utility classes replaced with plain CSS, named export added |
 | LineSidebar | https://www.reactbits.dev/components/line-sidebar | `src/components/LineSidebar/` | Adapted: real anchors, controlled active state, right-rail layout, reduced-motion opt-out |
 | PillNav | https://www.reactbits.dev/components/pill-nav | `src/components/PillNav/` | Verbatim port |
 | RippleDistortion | https://www.reactbits.dev/c/animations/ripple-distortion | `src/components/RippleDistortion/` | Offscreen/background rendering pause; static image fallback on context loss; redraw after the texture decodes so the crop uses real dimensions; tint now reveals the source colour under the brush |

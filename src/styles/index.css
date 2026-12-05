@@ -754,11 +754,38 @@ a:hover {
 .specular-btn--cta {
   background-color: #ffffff;
   color: #09090b;
+  box-shadow: 0 0 0 0 rgba(255, 255, 255, 0);
+  transition: box-shadow 0.25s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .specular-btn--cta:hover {
   background-color: #ffffff;
   color: #09090b;
+}
+
+/* Hover / focus / press announce themselves as a white ring outside the plate,
+   which on the dark page reads as a halo around the button. */
+.specular-btn--cta:hover,
+.specular-btn--cta:focus-visible {
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.9), 0 0 22px rgba(255, 255, 255, 0.35);
+}
+
+.specular-btn--cta:active {
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.75);
+  transform: scale(0.98);
+}
+
+/* The envelope trails the label, so hovering nudges it outward — same easing
+   as the arrow pills. */
+.cta-mail-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.specular-btn--cta:hover .cta-mail-wrap {
+  transform: translateX(4px);
 }
 
 .specular-btn:active {
@@ -825,20 +852,24 @@ a:hover {
   transform: translate(-50%, -50%);
   transition: opacity 0.4s ease;
   opacity: calc(1 - var(--hero-out, 0) * 0.45);
-  -webkit-mask-image: radial-gradient(ellipse 52% 50% at 50% 50%, #000 46%, rgba(0, 0, 0, 0.62) 72%, transparent 96%);
-  mask-image: radial-gradient(ellipse 52% 50% at 50% 50%, #000 46%, rgba(0, 0, 0, 0.62) 72%, transparent 96%);
+  /* Centre sits at 54% so the figure's left edge is already well inside the
+     fade when it reaches the viewport — no cut-out silhouette. */
+  -webkit-mask-image: radial-gradient(ellipse 50% 52% at 54% 50%, #000 40%, rgba(0, 0, 0, 0.5) 68%, transparent 94%);
+  mask-image: radial-gradient(ellipse 50% 52% at 54% 50%, #000 40%, rgba(0, 0, 0, 0.5) 68%, transparent 94%);
 }
 
-/* Light pillar seam between the standee and the copy column. Sits above the
-   art, below the content; the horizontal mask keeps it from bleeding into
-   either side. */
-.hero-pillar {
+/* Right-side ray wash. The halftone standee is an opaque canvas (WebGL
+   `alpha: false`) that covers the whole section, so a layer beneath it would
+   never show — this sits above the art (z-index 1) and below the copy
+   (z-index 3) instead. Masked to the right so it reads as light coming in
+   over the figure's shoulder, not a haze over the text column. */
+.hero-rays {
   position: absolute;
   inset: 0;
-  z-index: 1;
+  z-index: 2;
   pointer-events: none;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, transparent 22%, #000 40%, #000 58%, transparent 76%, transparent 100%);
-  mask-image: linear-gradient(90deg, transparent 0%, transparent 22%, #000 40%, #000 58%, transparent 76%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, transparent 30%, #000 62%, #000 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, transparent 30%, #000 62%, #000 100%);
 }
 
 /* Right/bottom scrim so the copy floats over a continuous field. */
@@ -870,7 +901,7 @@ a:hover {
 /* -- Hero content column (floats over the right edge of the art) -- */
 .hero-content {
   position: relative;
-  z-index: 2;
+  z-index: 3;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -1023,6 +1054,13 @@ a:hover {
   height: 19px;
   color: var(--accent-pink);
   flex-shrink: 0;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* The glyph leans out the same way the arrow does, so the whole button reads
+   as one gesture rather than a label with a detached arrow. */
+.hero-site-btn:hover .site-icon {
+  transform: translate(-2px, -2px) scale(1.08);
 }
 
 .hero-site-btn .site-arrow {
@@ -1223,19 +1261,20 @@ a:hover {
   padding: calc(var(--nav-height) + 0.8rem) 0 1.4rem;
 }
 
-/* The rays are the brightest thing in the section, so the scrim only darkens
-   the left column where the copy sits; the right side stays clear so the wash
-   actually reads. */
+/* The beam is the brightest thing in the section, so the scrim darkens the
+   centre column where the copy sits and lets the sides fall off, keeping the
+   central shaft visible above and around the text. */
 .about-section::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  background: linear-gradient(90deg, rgba(9, 9, 11, 0.6) 0%, rgba(9, 9, 11, 0.38) 42%, transparent 74%);
+  background: radial-gradient(ellipse 62% 58% at 50% 62%, rgba(9, 9, 11, 0.62) 0%, rgba(9, 9, 11, 0.4) 46%, transparent 82%);
 }
 
-/* Right-side ray wash, same component and placement as Works. */
+/* Central beam from above — LightRays rather than the side wash Works uses, so
+   the two sections don't repeat the same background. */
 .about-rays {
   position: absolute;
   inset: 0;
@@ -1253,15 +1292,36 @@ a:hover {
   margin: 0 auto;
 }
 
+/* Mirrors .works-head (flex row, bottom-aligned) so the two TechText canvases
+   land on the same top edge. */
 .about-head {
   position: relative;
   margin: 0 auto clamp(1.4rem, 3vw, 2.4rem);
+  display: flex;
+  align-items: flex-end;
   opacity: calc(0.4 + var(--about-in, 1) * 0.6);
 }
 
-/* Plain text heading — no canvas component. */
-.about-title {
-  margin-bottom: 0;
+.about-head__title {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* Interactive vector wordmark — same component, props and box as Works. */
+.about-tech-text {
+  position: relative;
+  width: 100%;
+  height: clamp(88px, 13svh, 150px);
+}
+
+.about-title-fallback {
+  display: block;
+  font-family: var(--font-heading);
+  font-size: clamp(2.6rem, 7vw, 5.4rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: #f4f4f5;
 }
 
 /* Natural running paragraphs — antfu.me style, no rails, no dividers. */
@@ -1853,12 +1913,9 @@ a:hover {
   cursor: grabbing;
 }
 
-/* The caption steps aside while a card is enlarged. */
-.flex-carousel__info[data-focus="open"] {
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.28s ease;
-}
+/* The caption and Visit button stay put while a card is enlarged — the card
+   scales in place rather than covering them, so the project stays one click
+   away without a second click to navigate. */
 
 .flex-carousel-shell.is-scroll-driven .flex-carousel__info::before {
   opacity: 1;
@@ -1902,6 +1959,10 @@ a:hover {
   }
 
   .works-tech-text {
+    height: clamp(64px, 11svh, 92px);
+  }
+
+  .about-tech-text {
     height: clamp(64px, 11svh, 92px);
   }
 
@@ -2260,6 +2321,21 @@ a:hover {
   gap: 1.5rem;
 }
 
+/* Wide layouts are the only ones that render the ripple portrait behind this
+   section (Footer.tsx gates it on `wide`), and they are the only ones that
+   need the extra room: the capsules, CTA and signature all move down so the
+   figure's face stays clear above them. Below 901px there is no portrait to
+   clear, so the compact spacing above stands. */
+@media (min-width: 901px) {
+  #footer {
+    padding-top: clamp(9rem, 22svh, 16rem);
+  }
+
+  .footer-connect {
+    margin-top: clamp(6rem, 20svh, 14rem);
+  }
+}
+
 .footer-social-tags {
   display: flex;
   flex-wrap: wrap;
@@ -2563,12 +2639,6 @@ a:hover {
     transform: translate(-50%, -50%);
     -webkit-mask-image: radial-gradient(ellipse 60% 56% at 50% 50%, #000 50%, rgba(0, 0, 0, 0.5) 76%, transparent 100%);
     mask-image: radial-gradient(ellipse 60% 56% at 50% 50%, #000 50%, rgba(0, 0, 0, 0.5) 76%, transparent 100%);
-  }
-
-  /* The pillar seam is a desktop composition device; on mobile the portrait
-     already owns the top half, so the pillar would only compete with it. */
-  .hero-pillar {
-    display: none;
   }
 
   .hero-art__fade {
