@@ -13,6 +13,7 @@ import './RippleDistortion.css';
 
 const MAX_WAVES = 100;
 const QUALITY_SCALE: Record<string, number> = { low: 0.4, medium: 0.7, high: 1 };
+const IDENTITY_AFFINE: [number, number, number, number, number, number] = [1, 0, 0, 0, 1, 0];
 const START_SCALE = 1.5;
 const LIFE_CONSTANT = Math.log(500);
 
@@ -76,12 +77,15 @@ precision highp float;
 varying vec2 vUv;
 
 uniform sampler2D uTexture;
+uniform sampler2D uTexture2;
 uniform sampler2D uDisplacement;
 uniform vec2 uResolution;
 uniform vec2 uTextureSize;
 uniform vec2 uTexel;
 uniform vec3 uTint;
 uniform vec3 uHighlight;
+uniform vec3 uRevealA;
+uniform vec3 uRevealB;
 uniform float uStrength;
 uniform float uSwirl;
 uniform float uDispersion;
@@ -96,9 +100,24 @@ vec2 coverUV(vec2 uv) {
   vec2 safe = max(uTextureSize, vec2(1.0));
   vec2 s = uResolution / safe;
   vec2 scaledSize = safe * max(s.x, s.y);
-  // uFocus shifts the crop vertically: 0 keeps the top edge, 1 the bottom.
+  // uFocus shifts the crop vertically. ogl textures flip Y, so v = 0 is the
+  // BOTTOM of the image: 0 anchors the bottom edge, 1 anchors the top edge.
   vec2 offset = (uResolution - scaledSize) * vec2(0.5, uFocus);
   return (uv * uResolution - offset) / scaledSize;
+}
+
+/**
+ * Maps a base-layer texture coordinate to the reveal texture, applying the
+ * pixel-space affine (base pixel -> reveal pixel). The affine is expressed in
+ * y-down pixel space, so v is flipped on the way in and on the way out.
+ */
+vec2 revealUV(vec2 base) {
+  vec2 p = vec2(base.x, 1.0 - base.y) * uTextureSize;
+  vec2 q = vec2(
+    uRevealA.x * p.x + uRevealA.y * p.y + uRevealA.z,
+    uRevealB.x * p.x + uRevealB.y * p.y + uRevealB.z
+  );
+  return vec2(q.x / uTextureSize.x, 1.0 - q.y / uTextureSize.y);
 }
 
 void main() {
@@ -108,37 +127,40 @@ void main() {
   float theta = amount * uSwirl * TAU;
   vec2 dir = vec2(sin(theta), cos(theta));
   vec2 push = dir * amount * uStrength;
+  vec2 src = base + push;
 
-  // One texture, two layers. The source is the coloured original; the base
-  // layer is that same image desaturated (and optionally tinted), and the
-  // brush pushes the colour back through. Both layers read the same
-  // undisplaced coordinates, so they always register.
-  vec3 raw = texture2D(uTexture, base + push).rgb;
-  if (uDispersion > 0.001) {
-    float split = uDispersion * 0.25;
-    raw.r = texture2D(uTexture, base + push * (1.0 + split)).r;
-    raw.b = texture2D(uTexture, base + push * (1.0 - split)).b;
-  }
-
-  float luma = dot(raw, vec3(0.2126, 0.7152, 0.0722));
-  vec3 baseLayer = mix(raw, vec3(luma), uGrayscale);
-
+  // Base layer: the first texture, optionally desaturated and tinted. It is
+  // the always-visible rest state.
+  vec3 baseCol = texture2D(uTexture, src).rgb;
+  float luma = dot(baseCol, vec3(0.2126, 0.7152, 0.0722));
+  vec3 baseLayer = mix(baseCol, vec3(luma), uGrayscale);
   if (uTintAmount > 0.001) {
     baseLayer = mix(baseLayer, uTint * (0.35 + luma * 1.15), uTintAmount);
   }
 
-  // Wherever the brush has passed (amount > 0), the colour original shows.
+  // Reveal layer: a second texture, warped by the registration affine so its
+  // features land on the base layer's. The displacement is computed in base
+  // space and the whole warped coordinate is passed through revealUV, so the
+  // ripple moves both layers together.
+  vec3 revealCol = texture2D(uTexture2, revealUV(src)).rgb;
+  if (uDispersion > 0.001) {
+    float split = uDispersion * 0.25;
+    revealCol.r = texture2D(uTexture2, revealUV(src + push * split)).r;
+    revealCol.b = texture2D(uTexture2, revealUV(src - push * split)).b;
+  }
+
+  // Wherever the brush has passed (amount > 0), the reveal layer shows.
   float reach = smoothstep(0.0, 0.35, amount);
-  vec3 color = mix(baseLayer, raw, reach);
+  vec3 color = mix(baseLayer, revealCol, reach);
 
   if (uGlint > 0.001) {
     float ex = texture2D(uDisplacement, vUv + vec2(uTexel.x, 0.0)).r - texture2D(uDisplacement, vUv - vec2(uTexel.x, 0.0)).r;
     float ey = texture2D(uDisplacement, vUv + vec2(0.0, uTexel.y)).r - texture2D(uDisplacement, vUv - vec2(0.0, uTexel.y)).r;
     vec3 normal = normalize(vec3(-ex * 26.0, -ey * 26.0, 1.0));
     vec3 light = normalize(vec3(-0.35, 0.55, 1.0));
-    float raw = pow(max(dot(normal, light), 0.0), 22.0);
+    float spec = pow(max(dot(normal, light), 0.0), 22.0);
     float flatSpec = pow(max(light.z, 0.0), 22.0);
-    color += uHighlight * clamp((raw - flatSpec) / max(1.0 - flatSpec, 0.0001), 0.0, 1.0) * uGlint;
+    color += uHighlight * clamp((spec - flatSpec) / max(1.0 - flatSpec, 0.0001), 0.0, 1.0) * uGlint;
   }
 
   gl_FragColor = vec4(color, 1.0);
@@ -150,6 +172,19 @@ type RippleQuality = 'low' | 'medium' | 'high';
 
 export interface RippleDistortionProps {
   src?: string;
+  /**
+   * Second texture shown wherever the brush has passed. Defaults to `src`,
+   * which collapses back to the single-texture behaviour. Must have the same
+   * pixel dimensions as `src` — the cover crop reads one shared uTextureSize.
+   */
+  revealSrc?: string;
+  /**
+   * Pixel-space affine registering the reveal texture onto the base one:
+   * base pixel (x, y) maps to reveal pixel
+   * (a·x + b·y + tx, c·x + d·y + ty), as [a, b, tx, c, d, ty].
+   * Defaults to the identity [1, 0, 0, 0, 1, 0].
+   */
+  revealAffine?: [number, number, number, number, number, number];
   brushSize?: number;
   strength?: number;
   swirl?: number;
@@ -167,7 +202,10 @@ export interface RippleDistortionProps {
   clickStrength?: number;
   quality?: RippleQuality;
   enabled?: boolean;
-  /** Vertical focal point of the cover crop: 0 = top, 1 = bottom. */
+  /**
+   * Vertical focal point of the cover crop. Because ogl textures flip Y,
+   * 0 anchors the bottom edge of the source and 1 anchors the top edge.
+   */
   focusY?: number;
   className?: string;
   style?: CSSProperties;
@@ -194,12 +232,15 @@ interface Wave {
 
 interface CompositeUniforms {
   uTexture: { value: Texture };
+  uTexture2: { value: Texture };
   uDisplacement: { value: Texture };
   uResolution: { value: [number, number] };
   uTextureSize: { value: [number, number] };
   uTexel: { value: [number, number] };
   uTint: { value: [number, number, number] };
   uHighlight: { value: [number, number, number] };
+  uRevealA: { value: [number, number, number] };
+  uRevealB: { value: [number, number, number] };
   uStrength: { value: number };
   uSwirl: { value: number };
   uDispersion: { value: number };
@@ -236,6 +277,8 @@ const hexToRGB = (hex: string): [number, number, number] => {
 
 const RippleDistortion = ({
   src = 'https://images.unsplash.com/photo-1782977389500-dd7adad33ebe?q=80&w=3416&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+  revealSrc,
+  revealAffine = IDENTITY_AFFINE,
   brushSize = 150,
   strength = 0.2,
   swirl = 1,
@@ -295,13 +338,15 @@ const RippleDistortion = ({
     canvas.style.display = 'block';
     mount.appendChild(canvas);
 
-    const imageTexture = new Texture(gl, {
+    const textureOptions = {
       generateMipmaps: false,
       minFilter: gl.LINEAR,
       magFilter: gl.LINEAR,
       wrapS: gl.CLAMP_TO_EDGE,
       wrapT: gl.CLAMP_TO_EDGE
-    });
+    };
+    const imageTexture = new Texture(gl, textureOptions);
+    const revealTexture = new Texture(gl, textureOptions);
 
     let disposed = false;
     const image = new window.Image();
@@ -317,6 +362,19 @@ const RippleDistortion = ({
       resizePending = true;
     };
     image.src = src;
+
+    // The reveal layer shares uTextureSize with the base, so it must carry the
+    // same pixel dimensions. Its own onload only needs to hand ogl the image
+    // and ask for one redraw.
+    const revealImage = new window.Image();
+    revealImage.crossOrigin = 'anonymous';
+    revealImage.decoding = 'async';
+    revealImage.onload = () => {
+      if (disposed) return;
+      revealTexture.image = revealImage;
+      resizePending = true;
+    };
+    revealImage.src = revealSrc || src;
 
     const offsets = new Float32Array(MAX_WAVES * 2);
     const scales = new Float32Array(MAX_WAVES * 2);
@@ -365,12 +423,15 @@ const RippleDistortion = ({
 
     const compositeUniforms: CompositeUniforms = {
       uTexture: { value: imageTexture },
+      uTexture2: { value: revealTexture },
       uDisplacement: { value: displacementTarget.texture },
       uResolution: { value: [1, 1] },
       uTextureSize: { value: [1, 1] },
       uTexel: { value: [1, 1] },
       uTint: { value: hexToRGB(tint) },
       uHighlight: { value: hexToRGB(highlightColor) },
+      uRevealA: { value: [revealAffine[0], revealAffine[1], revealAffine[2]] },
+      uRevealB: { value: [revealAffine[3], revealAffine[4], revealAffine[5]] },
       uStrength: { value: strength },
       uSwirl: { value: swirl },
       uDispersion: { value: dispersion },
@@ -567,6 +628,8 @@ const RippleDistortion = ({
 
     return () => {
       disposed = true;
+      image.onload = null;
+      revealImage.onload = null;
       cancelAnimationFrame(raf);
       ro.disconnect();
       intersection.disconnect();
@@ -580,13 +643,22 @@ const RippleDistortion = ({
       if (ext) ext.loseContext();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [src, quality]);
+  }, [src, revealSrc, quality]);
 
   useEffect(() => {
     const u = uniformsRef.current;
     if (!u) return;
     u.composite.uFocus.value = focusY;
   }, [focusY]);
+
+  // Registration lives in its own effect so retuning the matrix never tears
+  // down and rebuilds the GL context.
+  useEffect(() => {
+    const u = uniformsRef.current;
+    if (!u) return;
+    u.composite.uRevealA.value = [revealAffine[0], revealAffine[1], revealAffine[2]];
+    u.composite.uRevealB.value = [revealAffine[3], revealAffine[4], revealAffine[5]];
+  }, [revealAffine]);
 
   useEffect(() => {
     const u = uniformsRef.current;

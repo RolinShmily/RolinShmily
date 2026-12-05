@@ -1,4 +1,4 @@
-import React, { Fragment, forwardRef, lazy, Suspense } from "react";
+import React, { forwardRef, lazy, Suspense } from "react";
 import { useI18n } from "../i18n/context";
 import { LightRays } from "./LightRays";
 import ScrollReveal from "./ScrollReveal/ScrollReveal";
@@ -41,22 +41,46 @@ const AboutLink = forwardRef<HTMLAnchorElement, { id: AboutLinkKey }>(({ id }, r
 
 const LINK_TOKEN = /\{\{(\w+)\}\}/g;
 
-/** Split narrative text on `{{token}}` placeholders, threading inline links through. */
+/** Punctuation that must never be stranded at the start of a wrapped line. */
+const TRAILING_PUNCT = /^([,.;:!?)\]]+)/;
+
+/**
+ * Split narrative text on `{{token}}` placeholders, threading inline links
+ * through.
+ *
+ * Text chunks are pushed as bare strings, never wrapped in `<Fragment>`:
+ * `React.Children.toArray` does not flatten fragments, so a fragment would
+ * reach ScrollReveal's `flattenPieces` as one atomic element and the
+ * word-by-word reveal would silently never run. Punctuation that directly
+ * follows a link is folded into the same `nowrap` group so a line wrap can
+ * never leave a lone `,` or `.` at the start of the next line.
+ */
 function renderNarrative(text: string, keyPrefix: string) {
   const parts = text.split(LINK_TOKEN);
   const nodes: React.ReactNode[] = [];
 
   parts.forEach((part, index) => {
     if (index % 2 === 0) {
-      if (part) nodes.push(<Fragment key={`${keyPrefix}-t-${index}`}>{part}</Fragment>);
-    } else {
-      const id = part as AboutLinkKey;
-      if (id in ABOUT_LINKS) {
-        nodes.push(<AboutLink key={`${keyPrefix}-l-${index}`} id={id} />);
-      } else {
-        nodes.push(<span key={`${keyPrefix}-l-${index}`} className="about-link--missing">{`{{${part}}}`}</span>);
-      }
+      if (part) nodes.push(part);
+      return;
     }
+
+    const id = part as AboutLinkKey;
+    if (!(id in ABOUT_LINKS)) {
+      nodes.push(<span key={`${keyPrefix}-l-${index}`} className="about-link--missing">{`{{${part}}}`}</span>);
+      return;
+    }
+
+    const next = parts[index + 1] ?? "";
+    const punct = TRAILING_PUNCT.exec(next)?.[1] ?? "";
+    if (punct) parts[index + 1] = next.slice(punct.length);
+
+    nodes.push(
+      <span key={`${keyPrefix}-l-${index}`} className="about-link-group">
+        <AboutLink id={id} />
+        {punct}
+      </span>
+    );
   });
 
   return nodes;
@@ -139,7 +163,7 @@ export const About: React.FC = () => {
         <div className="about-narrative">
           {t.about.narrative.map((paragraph, index) => (
             <div key={index} className="about-narrative__p">
-              <ScrollReveal splitBy="words" effect="rise" enableBlur stagger={0.045} duration={0.85} baseOpacity={0.08}>
+              <ScrollReveal splitBy="words" effect="rise" enableBlur stagger={0.02} duration={0.85} baseOpacity={0.08}>
                 {renderNarrative(paragraph, `p${index}`)}
               </ScrollReveal>
             </div>

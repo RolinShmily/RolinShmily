@@ -946,8 +946,11 @@ a:hover {
   margin-bottom: 0.45rem;
 }
 
+/* The terminal keeps the original pink/purple accents — these three are
+   hardcoded rather than reading --accent-pink, which stays neutral for the
+   other ~18 consumers (a:hover, focus rings, footer links). */
 .terminal-user {
-  color: var(--accent-pink);
+  color: #f75c7e;
 }
 
 .terminal-sep {
@@ -979,9 +982,9 @@ a:hover {
     90deg,
     #f4f4f5 0%,
     #f4f4f5 25%,
-    #a1a1aa 48%,
-    #ffffff 56%,
-    #a1a1aa 64%,
+    #f8b3c3 48%,
+    #f75c7e 56%,
+    #f8b3c3 64%,
     #f4f4f5 88%,
     #f4f4f5 100%
   );
@@ -1007,7 +1010,7 @@ a:hover {
 .typing-cursor {
   font-weight: 300;
   animation: blink 1s step-end infinite;
-  color: var(--accent-pink);
+  color: #f75c7e;
 }
 
 @keyframes blink {
@@ -1019,7 +1022,7 @@ a:hover {
   font-size: 0.92rem;
   color: var(--text-secondary);
   padding-left: 0.95rem;
-  border-left: 2px solid rgba(255, 255, 255, 0.22);
+  border-left: 2px solid #7c3aed;
   margin-bottom: 0.75rem;
   line-height: 1.65;
   text-wrap: balance;
@@ -1404,6 +1407,13 @@ a:hover {
 .about-link--missing {
   color: var(--accent-pink);
   opacity: 0.8;
+}
+
+/* A link plus the punctuation that directly follows it, bound into one
+   unbreakable unit so a line wrap can never strand a lone `,` or `.` at the
+   start of the next line. */
+.about-link-group {
+  white-space: nowrap;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2306,7 +2316,9 @@ a:hover {
   justify-content: flex-start;
   padding: clamp(7rem, 16svh, 12rem) 0 2.5rem;
   overflow: hidden;
-  background: linear-gradient(180deg, transparent 0%, rgba(9, 9, 11, 0.52) 72%, rgba(9, 9, 11, 0.88) 100%);
+  /* Kept deliberately faint: the stronger bottom scrim lives on
+     #footer::before so it can sit above the ripple portrait. */
+  background: linear-gradient(180deg, transparent 0%, transparent 40%, rgba(9, 9, 11, 0.3) 78%, rgba(9, 9, 11, 0.6) 100%);
 }
 
 /* Flat connect: centered column — social capsules -> get in touch -> signature. */
@@ -2332,7 +2344,7 @@ a:hover {
   }
 
   .footer-connect {
-    margin-top: clamp(6rem, 20svh, 14rem);
+    margin-top: clamp(11rem, 34svh, 22rem);
   }
 }
 
@@ -2441,9 +2453,28 @@ a:hover {
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  opacity: 0.42;
+  opacity: 0.92;
   -webkit-mask-image: radial-gradient(70% 70% at 50% 50%, #000 20%, transparent 78%);
   mask-image: radial-gradient(70% 70% at 50% 50%, #000 20%, transparent 78%);
+}
+
+/* Readability scrim for the connect block. Sits between the ripple portrait
+   (z-index 0) and the content (z-index 2), so the upper half — where the face
+   is — stays at full brightness while the lower half, which carries white
+   text, is darkened. */
+#footer::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    transparent 46%,
+    rgba(9, 9, 11, 0.55) 68%,
+    rgba(9, 9, 11, 0.86) 100%
+  );
 }
 
 .footer-ripple .ripple-distortion {
@@ -2474,7 +2505,7 @@ a:hover {
 
 .signature-wrap {
   width: min(92vw, 980px);
-  height: clamp(120px, 22vw, 240px);
+  height: clamp(110px, 15vw, 180px);
   margin: 0 auto;
   position: relative;
 }

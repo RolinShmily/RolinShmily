@@ -64,9 +64,14 @@ export const Footer: React.FC<FooterProps> = ({ onOpenWeChat }) => {
           <Suspense fallback={null}>
             <RippleDistortion
               src="/assets/avatars/avatar-back-sketch.webp"
-              grayscale
-              tint="#f75c7e"
-              tintAmount={0.35}
+              revealSrc="/assets/avatars/avatar-card.webp"
+              /* Least-squares fit over 42 figure landmarks registering the
+                 colour artwork onto the pencil sketch (3.6px mean residual in
+                 1024 space). They are two independently generated drawings, so
+                 this is the best global alignment available. */
+              revealAffine={[0.99145, 0.00827, 4.31, 0.00327, 0.99067, -3.03]}
+              grayscale={false}
+              tintAmount={0}
               glint={0.5}
               brushSize={180}
               strength={0.16}

@@ -17,10 +17,12 @@
   height: 100%;
 }
 
+/* Context-loss fallback shows the base texture as a plain cover-fit image.
+   No filter: the base layer is the artwork's own rest state, not a
+   desaturated stand-in. The reveal layer is unavailable without WebGL. */
 .ripple-distortion[data-fallback='true'] {
   background-size: cover;
   background-position: center;
-  filter: grayscale(1) brightness(0.6);
 }
 
 .ripple-distortion[data-fallback='true'] canvas {
