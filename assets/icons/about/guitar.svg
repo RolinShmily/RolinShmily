@@ -1,1 +1,122 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="none"><path fill="#ffbfc5" d="M11.21 10.676a2.8 2.8 0 0 1-.778-2.469a6.1 6.1 0 0 1 .718-1.935a1.118 1.118 0 0 0-1.775-1.326A6.4 6.4 0 0 0 7.517 8.26c-.214 1.01-.972 2.395-2.042 2.417a4.51 4.51 0 0 0-4.474 4.616a5.76 5.76 0 0 0 1.763 4.132l1.07 1.07a5.77 5.77 0 0 0 4.132 1.762a4.51 4.51 0 0 0 4.616-4.474c0-1.07 1.2-1.74 2.223-1.706a4.01 4.01 0 0 0 3.233-1.235a1.07 1.07 0 0 0-.7-1.795c-3.215-.247-3.89-.137-4.756-1"/><path fill="#ff808c" d="M18.042 14.848a4.01 4.01 0 0 1-3.23 1.235c-1.02-.039-2.227.642-2.227 1.702a4.515 4.515 0 0 1-4.61 4.474a5.76 5.76 0 0 1-4.133-1.76l-.652-.652l1.839-1.848l1.721-1.721l5.038-5.028l.797.797c.866.866 1.547.759 4.756 1.002a1.069 1.069 0 0 1 .7 1.799"/><path fill="#fff" d="m7.9 17.427l-2.064-2.063a.973.973 0 0 0-1.375 0l-.344.343a.973.973 0 0 0 0 1.376l2.063 2.063c.38.38.996.38 1.375 0l.344-.344a.973.973 0 0 0 0-1.375"/><path fill="#e3e3e3" d="m7.896 18.797l-.34.35a.98.98 0 0 1-1.381 0l-1.148-1.148l1.722-1.721l1.147 1.147a.973.973 0 0 1 0 1.372"/><path stroke="#191919" stroke-linecap="round" stroke-linejoin="round" d="m7.898 13.3l2.064 2.062"/><path fill="#e3e3e3" d="m16.84 5.048l-7.222 7.22l1.375 1.375l7.222-7.22"/><path fill="#ff808c" d="M19.587 6.423a.97.97 0 0 1-1.375 0L16.84 5.048a.974.974 0 0 1 0-1.377l.18-.18a1 1 0 0 1 .381-.236l4.412-1.469a.902.902 0 0 1 .923 1.493z"/><path fill="#ffbfc5" d="m17.513 5.257l.18-.181a1 1 0 0 1 .381-.236l4.412-1.47a1 1 0 0 1 .194-.035l.058-.058a.902.902 0 0 0-.925-1.49L17.4 3.254a1 1 0 0 0-.38.235l-.181.181a.974.974 0 0 0 0 1.376l.486.487a1 1 0 0 1 .187-.277"/><path stroke="#191919" stroke-linecap="round" stroke-linejoin="round" d="M19.587 6.423a.97.97 0 0 1-1.375 0L16.84 5.048a.974.974 0 0 1 0-1.377l.18-.18a1 1 0 0 1 .381-.236l4.412-1.469a.902.902 0 0 1 .923 1.493zm-8.377 4.253a2.8 2.8 0 0 1-.778-2.469a6.1 6.1 0 0 1 .718-1.935a1.118 1.118 0 0 0-1.775-1.326A6.4 6.4 0 0 0 7.517 8.26c-.214 1.01-.972 2.395-2.042 2.417a4.51 4.51 0 0 0-4.474 4.616a5.76 5.76 0 0 0 1.763 4.132l1.07 1.07a5.77 5.77 0 0 0 4.132 1.762a4.51 4.51 0 0 0 4.616-4.474c0-1.07 1.2-1.74 2.223-1.706a4.01 4.01 0 0 0 3.233-1.235a1.07 1.07 0 0 0-.7-1.795c-3.215-.247-3.89-.137-4.756-1"/><path stroke="#191919" stroke-linecap="round" stroke-linejoin="round" d="m7.9 17.427l-2.064-2.063a.973.973 0 0 0-1.375 0l-.344.343a.973.973 0 0 0 0 1.376l2.063 2.063c.38.38.996.38 1.375 0l.344-.344a.973.973 0 0 0 0-1.375M16.84 5.048l-7.222 7.22l1.375 1.375l7.222-7.22"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 32 32">
+  <defs>
+    <linearGradient id="prsGoldTop" x1="0%" y1="15%" x2="100%" y2="85%">
+      <stop offset="0%" stop-color="#fde68a" />
+      <stop offset="42%" stop-color="#eab308" />
+      <stop offset="82%" stop-color="#ca8a04" />
+      <stop offset="100%" stop-color="#92400e" />
+    </linearGradient>
+    <linearGradient id="prsSheen" x1="20%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0%" stop-color="#fffbeb" stop-opacity="0.55" />
+      <stop offset="45%" stop-color="#fef08a" stop-opacity="0.1" />
+      <stop offset="100%" stop-color="#78350f" stop-opacity="0.28" />
+    </linearGradient>
+    <linearGradient id="prsNeck" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#451a03" />
+      <stop offset="50%" stop-color="#5c2d16" />
+      <stop offset="100%" stop-color="#2e1105" />
+    </linearGradient>
+  </defs>
+  <!-- PRS SE DGT (David Grissom Trem) Gold Top angled 45° with headstock pointing top-right -->
+  <g transform="rotate(45 16 16)">
+    <!-- 3+3 nickel tuner pegs on PRS headstock -->
+    <g fill="#d4d4d8" stroke="#27272a" stroke-width="0.35">
+      <rect x="12.7" y="-0.2" width="1.6" height="0.95" rx="0.4" />
+      <rect x="12.8" y="1.15" width="1.5" height="0.95" rx="0.4" />
+      <rect x="13.0" y="2.5" width="1.4" height="0.95" rx="0.4" />
+      <rect x="17.7" y="-0.2" width="1.6" height="0.95" rx="0.4" />
+      <rect x="17.7" y="1.15" width="1.5" height="0.95" rx="0.4" />
+      <rect x="17.6" y="2.5" width="1.4" height="0.95" rx="0.4" />
+    </g>
+
+    <!-- Iconic PRS asymmetrical beaked headstock -->
+    <path
+      d="M14.85 4.55 L14.15 2.7 L13.95 0.15 Q13.95 -1.15 15.1 -1.55 L16.25 -1.25 Q17.35 -0.95 18.0 -1.75 Q18.25 -1.1 18.05 0.35 L17.85 2.7 L17.15 4.55 Z"
+      fill="#3b1908"
+      stroke="#1c1917"
+      stroke-width="0.65"
+      stroke-linejoin="round"
+    />
+    <!-- Subtle gold PRS headstock crest accent -->
+    <path d="M15.3 0.15 L16.75 0.05" stroke="#facc15" stroke-width="0.55" stroke-linecap="round" opacity="0.9" />
+
+    <!-- PRS double-cutaway carved solidbody (asymmetric treble/bass horns, smooth waist, full lower bout) -->
+    <path
+      d="M14.3 16.4
+         C13.7 15.1 12.95 13.35 11.75 13.35
+         C10.4 13.35 9.65 15.1 9.9 17.15
+         C10.1 18.75 10.95 19.65 10.8 21.05
+         C10.6 22.6 8.35 23.95 8.35 26.85
+         C8.35 30.65 11.45 33.15 16.0 33.15
+         C20.55 33.15 23.65 30.65 23.65 26.85
+         C23.65 23.95 21.45 22.55 21.2 20.95
+         C21.0 19.75 21.85 18.75 21.95 17.35
+         C22.1 15.65 21.35 14.35 20.25 14.35
+         C19.15 14.35 18.45 15.45 17.7 16.55 Z"
+      fill="url(#prsGoldTop)"
+      stroke="#3f2108"
+      stroke-width="0.85"
+      stroke-linejoin="round"
+    />
+    <!-- Violin-carve top sheen -->
+    <path
+      d="M14.3 16.4
+         C13.7 15.1 12.95 13.35 11.75 13.35
+         C10.4 13.35 9.65 15.1 9.9 17.15
+         C10.1 18.75 10.95 19.65 10.8 21.05
+         C10.6 22.6 8.35 23.95 8.35 26.85
+         C8.35 30.65 11.45 33.15 16.0 33.15
+         C20.55 33.15 23.65 30.65 23.65 26.85
+         C23.65 23.95 21.45 22.55 21.2 20.95
+         C21.0 19.75 21.85 18.75 21.95 17.35
+         C22.1 15.65 21.35 14.35 20.25 14.35
+         C19.15 14.35 18.45 15.45 17.7 16.55 Z"
+      fill="url(#prsSheen)"
+    />
+
+    <!-- Rosewood fretboard (22-fret set neck) -->
+    <polygon
+      points="14.9,4.55 17.1,4.55 17.75,17.05 14.25,17.05"
+      fill="url(#prsNeck)"
+      stroke="#1c1917"
+      stroke-width="0.55"
+      stroke-linejoin="round"
+    />
+    <!-- Ivory nut -->
+    <line x1="14.85" y1="4.7" x2="17.15" y2="4.7" stroke="#fafaf9" stroke-width="0.7" />
+    <!-- Signature PRS bird / moon inlays -->
+    <g fill="#fef3c7" opacity="0.92">
+      <circle cx="16" cy="7.0" r="0.42" />
+      <circle cx="16" cy="9.4" r="0.45" />
+      <circle cx="16" cy="11.8" r="0.48" />
+      <circle cx="16" cy="14.2" r="0.52" />
+    </g>
+
+    <!-- Neck DGT "S" humbucker (cream pickup ring + dark/nickel coils) -->
+    <rect x="12.95" y="17.55" width="6.1" height="2.7" rx="0.55" fill="#fef3c7" stroke="#451a03" stroke-width="0.45" />
+    <rect x="13.55" y="18.0" width="4.9" height="1.8" rx="0.3" fill="#27272a" />
+    <line x1="13.85" y1="18.9" x2="18.15" y2="18.9" stroke="#d4d4d8" stroke-width="0.45" stroke-dasharray="0.6 0.5" />
+
+    <!-- Bridge DGT "S" humbucker -->
+    <rect x="12.8" y="21.55" width="6.4" height="2.75" rx="0.55" fill="#fef3c7" stroke="#451a03" stroke-width="0.45" />
+    <rect x="13.45" y="22.0" width="5.1" height="1.85" rx="0.3" fill="#27272a" />
+    <line x1="13.75" y1="22.92" x2="18.25" y2="22.92" stroke="#d4d4d8" stroke-width="0.45" stroke-dasharray="0.6 0.5" />
+
+    <!-- PRS Patented nickel tremolo bridge + tremolo arm -->
+    <rect x="12.75" y="25.55" width="6.5" height="1.85" rx="0.45" fill="#e4e4e7" stroke="#3f3f46" stroke-width="0.45" />
+    <path d="M18.6 26.8 L19.45 29.85" stroke="#e4e4e7" stroke-width="0.6" stroke-linecap="round" />
+
+    <!-- DGT control layout: 3 amber lampshade knobs + 3-way toggle switch -->
+    <circle cx="20.4" cy="22.4" r="0.55" fill="#e4e4e7" stroke="#451a03" stroke-width="0.35" />
+    <circle cx="21.1" cy="25.1" r="0.88" fill="#d97706" stroke="#fef3c7" stroke-width="0.32" />
+    <circle cx="19.55" cy="28.35" r="0.88" fill="#d97706" stroke="#fef3c7" stroke-width="0.32" />
+    <circle cx="21.55" cy="27.55" r="0.88" fill="#d97706" stroke="#fef3c7" stroke-width="0.32" />
+
+    <!-- Strings running cleanly from nut to tremolo -->
+    <g stroke="#f4f4f5" stroke-width="0.22" opacity="0.55">
+      <line x1="15.25" y1="4.8" x2="14.2" y2="25.8" />
+      <line x1="16.0" y1="4.8" x2="16.0" y2="25.8" />
+      <line x1="16.75" y1="4.8" x2="17.8" y2="25.8" />
+    </g>
+  </g>
+</svg>

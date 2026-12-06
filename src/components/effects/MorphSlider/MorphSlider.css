@@ -1,0 +1,121 @@
+.morph-slider {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.morph-slider__stage {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: #0c0c10;
+  touch-action: pan-y;
+  user-select: none;
+  outline: none;
+}
+
+.morph-slider__canvas,
+.morph-slider__fallback-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.morph-slider__fallback-img {
+  animation: fcFadeIn 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.morph-slider__info {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.65rem;
+  padding: 0.35rem 1.25rem 0.2rem;
+}
+
+.morph-slider__controls-row {
+  width: 100%;
+  max-width: 24rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.morph-slider__meta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.morph-slider__nav {
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(18, 18, 24, 0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #f4f4f5;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.morph-slider__nav:hover,
+.morph-slider__nav:active {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+.morph-slider__nav:active {
+  transform: scale(0.94);
+}
+
+.morph-slider__heading {
+  font-family: var(--font-heading);
+  font-size: 1.18rem;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+  animation: fcFadeIn 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.morph-slider__desc {
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: #b4b4c0;
+  max-width: 30rem;
+  min-height: 2.7em;
+  animation: fcFadeIn 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.morph-slider__actions {
+  margin-top: 0.15rem;
+}
+
+.morph-slider__dots {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.42rem;
+  margin-top: 0.3rem;
+}

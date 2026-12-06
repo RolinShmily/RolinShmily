@@ -24,13 +24,3 @@ export interface ProjectCardData {
   image: string;
   alt: string;
 }
-
-export interface BackplateLink {
-  label: string;
-  url?: string;
-  action?: "wechat";
-  color?: string;
-  vb?: number;
-  d?: string;
-  iconSrc?: string;
-}

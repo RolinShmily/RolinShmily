@@ -4,12 +4,9 @@ export const en: I18nDictionary = {
   nav: {
     home: "Home",
     about: "About",
-    moments: "Moments",
-    gallery: "Moments",
     works: "Works",
     connect: "Contact",
     blog: "Blog",
-    resume: "Resume",
     source: "Source",
     menu: "Menu",
     close: "Close",
@@ -30,8 +27,8 @@ export const en: I18nDictionary = {
   about: {
     title: "About",
     narrative: [
-      "Hey, I'm RoL1n — an electronic info undergrad. I spend most of my time across {{windows}} and {{linux}}, always leaning into open source and the open-web world. I regularly reach for {{typescript}} and {{python}} (and {{piKit}}, an agent helper kit I keep sharpening), just trying to understand computers and everything built on top of them.",
-      "When I step away from code, my downtime is pretty simple: writing tech notes and thoughts over on {{blog}}, strumming the guitar on {{guitar}}, clicking heads in {{cs2}}, or just chilling in {{minecraft}}. I like small tools, clean configs, and the quiet loop of making something a little better than yesterday.",
+      "Hey, I'm RoL1n — an electronic info undergrad. I spend most of my time across {{windows}} and {{linux}}, always leaning into open source and the open-web world. I regularly reach for {{typescript}} and {{python}}, coding alongside {{piKit}} (with my own kit of extensions I keep sharpening), just trying to understand computers and everything built on top of them.",
+      "When I step away from code, my downtime is pretty simple: writing tech notes and thoughts over on {{blog}}, strumming the {{guitar}}, clicking heads in {{cs2}}, or just chilling in {{minecraft}}. I like small tools, clean configs, and the quiet loop of making something a little better than yesterday.",
       "Right now, I'm mostly keeping my head down to prepare for postgraduate entrance exams — tackling this next milestone while steadily building things I genuinely care about.",
     ],
     linkLabels: {
@@ -39,23 +36,12 @@ export const en: I18nDictionary = {
       linux: "Linux",
       typescript: "TypeScript",
       python: "Python",
-      piKit: "pi-kit",
+      piKit: "pi-coding-agent",
       blog: "SrP-BloG",
-      guitar: "Guitar",
+      guitar: "guitar",
       cs2: "CS2",
       minecraft: "Minecraft",
     },
-  },
-  moments: {
-    title: "Moments",
-    subtitle: "Fragments of life beyond the terminal — frames collected along the way.",
-  },
-  gallery: {
-    title: "Moments",
-    previous: "Previous photo",
-    next: "Next photo",
-    close: "Close",
-    open: "Open photo",
   },
   works: {
     title: "Works",

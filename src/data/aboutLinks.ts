@@ -50,7 +50,7 @@ export const ABOUT_LINKS: Record<AboutLinkKey, AboutLinkDef> = {
   piKit: {
     id: "piKit",
     href: "https://github.com/RolinShmily/pi-kit",
-    title: "pi-kit on GitHub",
+    title: "pi-coding-agent (pi-kit on GitHub)",
     icon: "/assets/icons/about/pi-coding-agent.svg",
     color: "#c4b5fd",
   },
@@ -66,7 +66,7 @@ export const ABOUT_LINKS: Record<AboutLinkKey, AboutLinkDef> = {
     href: "https://www.bilibili.com/video/BV1kzwpeaE4h",
     title: "Guitar on Bilibili",
     icon: "/assets/icons/about/guitar.svg",
-    color: "#f9a8d4",
+    color: "#f5c451",
   },
   cs2: {
     id: "cs2",

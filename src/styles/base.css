@@ -1,0 +1,205 @@
+/* ==========================================================================
+   RolinShmily — Base Tokens, Reset & Chapter Primitives
+   Four full-height chapters (Hero / About / Works / Contact) on Obsidian.
+   ========================================================================== */
+
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.svg-sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+:root {
+  --bg-primary: #09090b;
+  --bg-surface: rgba(20, 20, 25, 0.72);
+  --bg-card: rgba(18, 18, 22, 0.78);
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+
+  /* Classic monochrome theme: neutral white/gray tokens. */
+  --accent-pink: #f4f4f5;
+  --accent-slate: #a1a1aa;
+  --accent-bright: #ffffff;
+
+  --accent-pink-rgb: 244, 244, 245;
+  --accent-slate-rgb: 161, 161, 170;
+  --accent-bright-rgb: 255, 255, 255;
+
+  --text-primary: #f4f4f5;
+  --text-secondary: #9b9ba6;
+
+  --font-latin: "Inter Variable";
+  --font-mono-latin: "JetBrains Mono Variable";
+
+  --font-heading: var(--font-latin), "Inter", system-ui, sans-serif;
+  --font-body: var(--font-latin), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-mono-latin), ui-monospace, "Cascadia Code", Menlo, Consolas, monospace;
+
+  --nav-height: 72px;
+  --section-py: 108px;
+  --section-max: 1040px;
+  --side-nav-gutter: 0px;
+  --font-signature: "Great Vibes", var(--font-latin), cursive;
+}
+
+button, input, textarea, select {
+  font-family: inherit;
+}
+
+html {
+  font-size: 20.5px;
+  scroll-behavior: smooth;
+  scroll-padding-top: 0;
+}
+
+html.scroll-locked {
+  overflow: hidden;
+}
+
+/* Programmatic section navigation relaxes snapping while the smooth scroll runs */
+html.snap-scroll-lock {
+  scroll-snap-type: none;
+}
+
+body {
+  font-family: var(--font-body);
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  line-height: 1.6;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ==========================================================================
+   Snap Chapters & Section Frames
+   ========================================================================== */
+
+.snap-section {
+  position: relative;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+  padding: var(--section-py) 0;
+}
+
+.section-frame {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: var(--section-max);
+  margin: 0 auto;
+  padding-left: 1.5rem;
+  padding-right: 1.5rem;
+}
+
+.section-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
+}
+
+.section-bg > canvas,
+.section-bg canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.section-bg__spotlight {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(58% 48% at 50% 42%, rgba(var(--accent-pink-rgb), 0.16), transparent 70%),
+    radial-gradient(40% 34% at 18% 78%, rgba(161, 161, 170, 0.1), transparent 72%),
+    radial-gradient(44% 38% at 84% 22%, rgba(236, 238, 245, 0.08), transparent 70%);
+}
+
+a {
+  color: var(--accent-bright);
+  text-decoration: none;
+  transition: color 0.25s ease;
+}
+
+a:hover {
+  color: var(--accent-pink);
+}
+
+/* ==========================================================================
+   Atmospheric Canvas Layers & Page Containers
+   ========================================================================== */
+
+.light-rays,
+.soft-aurora {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.light-rays__canvas,
+.soft-aurora__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.page-main {
+  position: relative;
+  z-index: 2;
+}
+
+.section {
+  position: relative;
+  z-index: 2;
+}
+
+/* ==========================================================================
+   Scrollbar & Selection
+   ========================================================================== */
+
+::-webkit-scrollbar {
+  width: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-primary);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(var(--accent-pink-rgb), 0.7);
+}
+
+::selection {
+  background: rgba(var(--accent-pink-rgb), 0.28);
+}

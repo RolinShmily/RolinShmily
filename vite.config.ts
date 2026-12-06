@@ -57,8 +57,18 @@ function serveStaticFolders(): Plugin {
     closeBundle() {
       const src = path.join(process.cwd(), "assets");
       const dest = path.join(process.cwd(), "dist", "assets");
+      // Exclude GitHub-README-only directories (badges, stats) from the web bundle.
+      const README_ONLY_DIRS = new Set(["badges", "stats"]);
       if (fs.existsSync(src)) {
-        fs.cpSync(src, dest, { recursive: true });
+        fs.cpSync(src, dest, {
+          recursive: true,
+          filter: (entry) => {
+            const rel = path.relative(src, entry);
+            if (!rel) return true;
+            const topDir = rel.split(path.sep)[0];
+            return !README_ONLY_DIRS.has(topDir);
+          },
+        });
       }
     },
   };

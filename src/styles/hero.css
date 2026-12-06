@@ -1,0 +1,510 @@
+/* ==========================================================================
+   Hero Section — Halftone Standee, Volumetric Rays & Floating Copy Column
+   ========================================================================== */
+
+.hero-section {
+  padding: 0;
+}
+
+/* Halftone standee: shifted left of centre and oversized so the whole figure
+   reads, softly dissolving toward the copy on the right. */
+.hero-art {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.halftone-reveal--tappable {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.halftone-reveal.hero-art__portrait {
+  pointer-events: auto;
+  position: absolute;
+  left: 42%;
+  top: 50%;
+  width: 118%;
+  height: 112%;
+  transform: translate(-50%, -50%);
+  /* Centre sits at 54% so the figure's left edge is already well inside the
+     fade when it reaches the viewport — no cut-out silhouette. */
+  -webkit-mask-image: radial-gradient(ellipse 50% 52% at 54% 50%, #000 40%, rgba(0, 0, 0, 0.5) 68%, transparent 94%);
+  mask-image: radial-gradient(ellipse 50% 52% at 54% 50%, #000 40%, rgba(0, 0, 0, 0.5) 68%, transparent 94%);
+}
+
+/* Pure CSS volumetric ray wash from top-right (0 WebGL contexts, GPU-composited). */
+.hero-rays {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image:
+    linear-gradient(90deg, transparent 0%, transparent 28%, #000 62%, #000 100%),
+    linear-gradient(180deg, #000 0%, #000 72%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(90deg, transparent 0%, transparent 28%, #000 62%, #000 100%),
+    linear-gradient(180deg, #000 0%, #000 72%, transparent 100%);
+  mask-composite: intersect;
+}
+
+.hero-rays__glow {
+  position: absolute;
+  top: -18%;
+  right: -12%;
+  width: 66%;
+  height: 76%;
+  background: radial-gradient(
+    ellipse 70% 62% at 88% 12%,
+    rgba(244, 244, 245, 0.22) 0%,
+    rgba(200, 200, 212, 0.1) 36%,
+    rgba(161, 161, 170, 0.03) 64%,
+    transparent 82%
+  );
+  filter: blur(16px);
+  will-change: opacity, transform;
+  animation: heroRaysBreathe 12s ease-in-out infinite alternate;
+}
+
+.hero-rays__shafts {
+  position: absolute;
+  top: -32%;
+  right: -18%;
+  width: 96%;
+  height: 118%;
+  transform-origin: 92% 8%;
+  background: repeating-conic-gradient(
+    from 198deg at 92% 8%,
+    rgba(244, 244, 245, 0.13) 0deg 4.5deg,
+    transparent 6.5deg 13deg,
+    rgba(212, 212, 222, 0.09) 14.5deg 18deg,
+    transparent 21deg 29deg
+  );
+  -webkit-mask-image: radial-gradient(ellipse 76% 72% at 92% 8%, #000 0%, rgba(0, 0, 0, 0.52) 42%, transparent 78%);
+  mask-image: radial-gradient(ellipse 76% 72% at 92% 8%, #000 0%, rgba(0, 0, 0, 0.52) 42%, transparent 78%);
+  filter: blur(10px);
+  opacity: 0.72;
+  will-change: transform, opacity;
+  animation: heroShaftsSway 16s ease-in-out infinite alternate;
+}
+
+@keyframes heroRaysBreathe {
+  0% { opacity: 0.78; transform: scale(1); }
+  100% { opacity: 1; transform: scale(1.05); }
+}
+
+@keyframes heroShaftsSway {
+  0% { transform: rotate(-1.8deg); opacity: 0.65; }
+  100% { transform: rotate(2.2deg); opacity: 0.82; }
+}
+
+/* Right/bottom scrim so the copy floats over a continuous field. */
+.hero-art__fade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, transparent 0%, transparent 38%, rgba(9, 9, 11, 0.4) 55%, rgba(9, 9, 11, 0.82) 72%, var(--bg-primary) 88%),
+    linear-gradient(180deg, transparent 0%, transparent 68%, rgba(9, 9, 11, 0.78) 88%, var(--bg-primary) 100%);
+}
+
+.hero-actions-row {
+  align-items: center;
+}
+
+.hero-contact-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1.2rem;
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  font-weight: 600;
+  letter-spacing: normal;
+  white-space: nowrap;
+}
+
+/* Hero content column (floats over the right edge of the art) */
+.hero-content {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-end;
+  min-height: 100svh;
+  max-width: none;
+  padding:
+    calc(var(--nav-height) + 2.25rem)
+    clamp(1.5rem, 5.5vw, 6rem)
+    calc(3rem + 4svh);
+  transform: none;
+  /* Keep column transparent to pointer events so the halftone portrait behind
+     it stays interactive; re-enable hit testing on clickable controls only. */
+  pointer-events: none;
+}
+
+.hero-content a,
+.hero-content button,
+.hero-content [role="button"] {
+  pointer-events: auto;
+}
+
+.hero-content > * {
+  width: min(30rem, 100%);
+}
+
+/* Local scrim under the copy: keeps the standee from washing out the type
+   without darkening the whole scene. */
+.hero-content::before {
+  content: "";
+  position: absolute;
+  inset: -4% -4% -4% -12%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(68% 60% at 50% 50%, rgba(9, 9, 11, 0.6) 0%, rgba(9, 9, 11, 0.34) 56%, transparent 82%),
+    linear-gradient(90deg, transparent 0%, rgba(9, 9, 11, 0.3) 24%, rgba(9, 9, 11, 0.16) 70%, transparent 100%);
+}
+
+.hero-terminal {
+  font-family: var(--font-mono);
+  padding: 0;
+}
+
+.terminal-cmdline {
+  display: flex;
+  align-items: center;
+  font-size: 0.84rem;
+  margin-bottom: 0.45rem;
+}
+
+/* Terminal prompt keeps the original pink/purple accents while the rest of the
+   page uses neutral monochrome tokens. */
+.terminal-user {
+  color: #f75c7e;
+}
+
+.terminal-sep {
+  color: var(--text-secondary);
+  opacity: 0.45;
+}
+
+.terminal-path {
+  color: var(--accent-slate);
+}
+
+.terminal-cmd {
+  color: var(--text-primary);
+  margin-left: 0.48rem;
+}
+
+.terminal-output {
+  display: flex;
+  align-items: baseline;
+  font-size: 2.45rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin-bottom: 0.7rem;
+  line-height: 1.18;
+}
+
+.typing-text {
+  background: linear-gradient(
+    90deg,
+    #f4f4f5 0%,
+    #f4f4f5 25%,
+    #f8b3c3 48%,
+    #f75c7e 56%,
+    #f8b3c3 64%,
+    #f4f4f5 88%,
+    #f4f4f5 100%
+  );
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shimmer 7s linear infinite;
+  animation-delay: 2.2s;
+}
+
+@keyframes shimmer {
+  0% { background-position: 0% center; }
+  100% { background-position: -220% center; }
+}
+
+.terminal-gt {
+  color: var(--text-secondary);
+  margin-right: 0.24rem;
+  font-weight: 400;
+}
+
+.typing-cursor {
+  font-weight: 300;
+  animation: blink 1s step-end infinite;
+  color: #f75c7e;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+.terminal-quote {
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+  padding-left: 0.95rem;
+  border-left: 2px solid #7c3aed;
+  margin-bottom: 0.75rem;
+  line-height: 1.65;
+  text-wrap: balance;
+}
+
+.hero-anim-row--social {
+  position: relative;
+  z-index: 4;
+}
+
+/* Row 1: GlassIcons social plates with top breathing room so tilted brand
+   plates and upward-popping hover labels stay unclipped beneath the quote. */
+.hero-social-row {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.68rem;
+  margin-top: 0.15rem;
+  padding-top: 1.85rem;
+  padding-bottom: 0.2rem;
+}
+
+.hero-social-row .glass-icons {
+  justify-content: flex-start;
+  margin: 0;
+  --glass-icons-label-gap: 24px;
+}
+
+.hero-social-row .glass-icon-label {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  color: rgba(244, 244, 245, 0.94);
+  text-shadow: 0 2px 10px rgba(9, 9, 11, 0.92);
+}
+
+/* Row 2: External Sub-sites (GlassSurface with outer hover halo, no bounce) */
+.hero-sites-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.68rem;
+  margin-top: 1.05rem;
+}
+
+.hero-site-btn {
+  padding: 0.44rem 1.02rem;
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  color: #f4f4f5;
+  outline: 2px solid rgba(255, 255, 255, 0);
+  outline-offset: 2px;
+  transition:
+    outline-color 0.2s ease,
+    outline-offset 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.hero-site-btn:hover,
+.hero-site-btn:focus-visible {
+  outline-color: rgba(255, 255, 255, 0.92);
+  outline-offset: 4px;
+}
+
+.hero-site-btn:active {
+  outline-color: #ffffff;
+  outline-offset: 3px;
+  transform: scale(0.98);
+}
+
+.hero-site-btn .glass-surface__content {
+  padding: 0;
+}
+
+.hero-site-btn .site-icon {
+  width: 19px;
+  height: 19px;
+  color: var(--accent-pink);
+  flex-shrink: 0;
+  transition: color 0.25s ease;
+}
+
+.hero-site-btn:hover .site-icon {
+  color: #ffffff;
+}
+
+.hero-site-btn .site-arrow {
+  width: 13px;
+  height: 13px;
+  opacity: 0.65;
+  flex-shrink: 0;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
+}
+
+.hero-site-btn:hover .site-arrow {
+  opacity: 1;
+  transform: translate(2.5px, -2.5px);
+}
+
+/* Row 3: Action Pills (SpecularButton) */
+.hero-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.72rem;
+  margin-top: 0.95rem;
+}
+
+.hero-action-pill {
+  padding: 0.5rem 1.2rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.hero-action-pill .pill-arrow-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.hero-action-pill:hover .pill-arrow-wrap {
+  transform: translateX(4px);
+}
+
+.scroll-indicator {
+  position: absolute;
+  left: 50%;
+  bottom: 1.3rem;
+  transform: translateX(-50%);
+  z-index: 3;
+  color: var(--text-secondary);
+  opacity: 0.5;
+  display: flex;
+  justify-content: center;
+}
+
+.bounce {
+  animation: bounce 2.2s infinite;
+}
+
+@keyframes bounce {
+  0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+  40% { transform: translateY(8px); }
+  60% { transform: translateY(4px); }
+}
+
+/* ==========================================================================
+   WeChat Speech Bubble Popover
+   ========================================================================== */
+
+.wechat-bubble-popover {
+  position: fixed;
+  z-index: 999;
+  pointer-events: auto;
+}
+
+.wechat-bubble-popover.place-top {
+  transform: translate(-50%, -100%);
+  transform-origin: 50% 100%;
+}
+
+.wechat-bubble-popover.place-bottom {
+  transform: translate(-50%, 0);
+  transform-origin: 50% 0%;
+}
+
+.wechat-bubble-popover.is-popping.place-top {
+  animation: bubblePopInTop 0.34s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.wechat-bubble-popover.is-popping.place-bottom {
+  animation: bubblePopInBottom 0.34s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+@keyframes bubblePopInTop {
+  0% { opacity: 0; transform: translate(-50%, -100%) scale(0.2) translateY(16px); }
+  70% { opacity: 1; transform: translate(-50%, -100%) scale(1.04) translateY(-2px); }
+  100% { opacity: 1; transform: translate(-50%, -100%) scale(1) translateY(0); }
+}
+
+@keyframes bubblePopInBottom {
+  0% { opacity: 0; transform: translate(-50%, 0) scale(0.2) translateY(-16px); }
+  70% { opacity: 1; transform: translate(-50%, 0) scale(1.04) translateY(2px); }
+  100% { opacity: 1; transform: translate(-50%, 0) scale(1) translateY(0); }
+}
+
+.wechat-bubble-popover.is-retracting.place-top {
+  animation: bubbleRetractTop 0.22s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.wechat-bubble-popover.is-retracting.place-bottom {
+  animation: bubbleRetractBottom 0.22s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes bubbleRetractTop {
+  0% { opacity: 1; transform: translate(-50%, -100%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -100%) scale(0.2) translateY(14px); }
+}
+
+@keyframes bubbleRetractBottom {
+  0% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, 0) scale(0.2) translateY(-14px); }
+}
+
+.wechat-qr-card-direct {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 200px;
+  height: 200px;
+  padding: 8px;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 18px 48px -6px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+
+.wechat-qr-img-direct {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 10px;
+  object-fit: contain;
+}
+
+.wechat-bubble-beak-direct {
+  position: absolute;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  background: #ffffff;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.place-top .wechat-bubble-beak-direct {
+  bottom: -6px;
+  box-shadow: 3px 3px 6px rgba(0, 0, 0, 0.12);
+}
+
+.place-bottom .wechat-bubble-beak-direct {
+  top: -6px;
+  box-shadow: -3px -3px 6px rgba(0, 0, 0, 0.12);
+}

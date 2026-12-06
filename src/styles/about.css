@@ -1,0 +1,172 @@
+/* ==========================================================================
+   About — Typographic Chapter with Brand-Coloured Inline Links & LightRays
+   ========================================================================== */
+
+/* Top-anchored like .works-pin: same nav offset (0.8rem) and same frame width
+   (min(1440px, 92vw)) so the About and Works titles share a left edge and a
+   vertical position. */
+.about-section {
+  position: relative;
+  justify-content: flex-start;
+  padding: calc(var(--nav-height) + 0.8rem) 0 1.4rem;
+}
+
+/* Light readability cushion behind the running copy without smothering the
+   volumetric LightRays shafts behind it. */
+.about-section::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(ellipse 58% 52% at 50% 60%, rgba(9, 9, 11, 0.24) 0%, rgba(9, 9, 11, 0.1) 52%, transparent 82%);
+}
+
+/* Central volumetric LightRays beam with soft top/bottom feathering across
+   chapter boundaries. */
+.about-rays {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(0, 0, 0, 0.12) 4%,
+    rgba(0, 0, 0, 0.42) 10%,
+    rgba(0, 0, 0, 0.78) 17%,
+    #000 25%,
+    #000 82%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(0, 0, 0, 0.12) 4%,
+    rgba(0, 0, 0, 0.42) 10%,
+    rgba(0, 0, 0, 0.78) 17%,
+    #000 25%,
+    #000 82%,
+    transparent 100%
+  );
+}
+
+.about-frame {
+  position: relative;
+  z-index: 2;
+  width: min(1440px, 92vw);
+  max-width: none;
+  margin: 0 auto;
+}
+
+.about-head {
+  position: relative;
+  width: 100%;
+  margin: 0 auto clamp(1.4rem, 3vw, 2.4rem);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.55rem;
+}
+
+.about-head__title {
+  flex: 1 1 100%;
+  width: 100%;
+  min-width: 0;
+}
+
+.about-tech-text {
+  position: relative;
+  width: 100%;
+  height: clamp(88px, 13svh, 150px);
+}
+
+.about-title-fallback {
+  display: block;
+  font-family: var(--font-heading);
+  font-size: clamp(2.6rem, 7vw, 5.4rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: #f4f4f5;
+}
+
+/* Centered running paragraphs under the central LightRays beam. */
+.about-narrative {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1.2rem, 2.6vw, 2rem);
+  width: 100%;
+  max-width: min(68ch, 100%);
+  margin-inline: auto;
+}
+
+.about-narrative__p {
+  font-size: clamp(1rem, 1.35vw, 1.16rem);
+  line-height: 1.95;
+  color: #d6d6df;
+  text-shadow: 0 2px 22px rgba(9, 9, 11, 0.82);
+}
+
+/* Inline icon + label hyperlink with always-visible brand underline. */
+.about-link {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: baseline;
+  gap: 0.32em;
+  margin: 0 0.08em;
+  padding-right: 0.12em;
+  color: var(--link-color, #f4f4f5);
+  text-decoration: none;
+  position: relative;
+  transition: color 0.25s ease;
+}
+
+.about-link__icon {
+  display: inline-block;
+  width: 1.05em;
+  height: 1.05em;
+  flex-shrink: 0;
+  object-fit: contain;
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.about-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0.12em;
+  bottom: -0.06em;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.45;
+  transition: opacity 0.25s ease;
+}
+
+.about-link:hover {
+  color: #ffffff;
+}
+
+.about-link:hover .about-link__icon {
+  transform: scale(1.1);
+}
+
+.about-link:hover::after,
+.about-link:focus-visible::after {
+  opacity: 0.9;
+}
+
+.about-link:focus-visible {
+  outline: 2px solid var(--accent-pink);
+  outline-offset: 4px;
+}
+
+.about-link--missing {
+  color: var(--accent-pink);
+  opacity: 0.8;
+}
+
+/* Bind inline link + immediate punctuation into one unbreakable unit. */
+.about-link-group {
+  white-space: nowrap;
+}

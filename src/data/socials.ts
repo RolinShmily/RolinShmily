@@ -4,8 +4,8 @@ import { SocialLink } from "../types";
  * Full social link roster.
  *
  * To hide a platform, set `hidden: true` on its entry. All of its resources
- * (sprite symbol in SvgSprite.tsx, `.social-<id>` styles in index.css,
- * `t.socials.<id>` translations) stay in place, so re-enabling is a one-flag flip.
+ * (sprite symbol in SvgSprite.tsx and `t.socials.<id>` translations) stay in
+ * place, so re-enabling is a one-flag flip.
  *
  * Currently hidden: x.
  */
@@ -96,13 +96,13 @@ export interface SocialBrand {
 export const SOCIAL_BRANDS: Record<string, SocialBrand> = {
   github: {
     color: "#8b949e",
-    gradient: "linear-gradient(135deg, #4b4f58, #17181c)",
-    glow: "rgba(139, 148, 158, 0.32)",
+    gradient: "linear-gradient(135deg, #6b7280, #272b33)",
+    glow: "rgba(139, 148, 158, 0.34)",
   },
   steam: {
     color: "#66c0f4",
-    gradient: "linear-gradient(135deg, #2a475e, #1b2838)",
-    glow: "rgba(102, 192, 244, 0.34)",
+    gradient: "linear-gradient(135deg, #3b82b6, #1b3656)",
+    glow: "rgba(102, 192, 244, 0.36)",
   },
   bilibili: {
     color: "#fb7299",
@@ -111,7 +111,7 @@ export const SOCIAL_BRANDS: Record<string, SocialBrand> = {
   },
   douyin: {
     color: "#25f4ee",
-    gradient: "linear-gradient(135deg, #25f4ee, #fe2c55)",
+    gradient: "linear-gradient(135deg, #1ad6d0, #f42450)",
     glow: "rgba(254, 44, 85, 0.32)",
   },
   x: {

@@ -1,0 +1,211 @@
+/* ==========================================================================
+   Contact Chapter (Footer), Ripple Portrait & WarpText Signature
+   ========================================================================== */
+
+#footer {
+  position: relative;
+  z-index: 2;
+  height: auto;
+  min-height: 100svh;
+  justify-content: flex-start;
+  padding: clamp(7rem, 16svh, 12rem) 0 2.5rem;
+  overflow: hidden;
+  /* Stronger lower scrim lives on #footer::before above the ripple portrait. */
+  background: linear-gradient(180deg, transparent 0%, transparent 40%, rgba(9, 9, 11, 0.3) 78%, rgba(9, 9, 11, 0.6) 100%);
+}
+
+/* Readability scrim between the ripple portrait (z-index 0) and foreground
+   content (z-index 2): upper face stays bright while lower controls stay crisp. */
+#footer::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    transparent 46%,
+    rgba(9, 9, 11, 0.55) 68%,
+    rgba(9, 9, 11, 0.86) 100%
+  );
+}
+
+.footer-connect {
+  width: min(1200px, 92vw);
+  margin: clamp(2rem, 6svh, 4.5rem) auto clamp(2rem, 4vw, 3.2rem);
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.footer-social-icons {
+  display: flex;
+  justify-content: center;
+}
+
+.footer-cta-anim,
+.footer-brand-anim {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.footer-cta-anim > .animated-content__inner,
+.footer-brand-anim > .animated-content__inner {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.footer-cta-box {
+  display: flex;
+  justify-content: center;
+}
+
+.footer-cta-box .footer-contact-cta {
+  padding: 0.6rem 1.4rem 0.6rem 1.5rem;
+}
+
+.footer-ripple {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.92;
+  -webkit-mask-image: radial-gradient(70% 70% at 50% 50%, #000 20%, transparent 78%);
+  mask-image: radial-gradient(70% 70% at 50% 50%, #000 20%, transparent 78%);
+}
+
+.footer-ripple .ripple-distortion {
+  height: 100%;
+}
+
+/* Lightweight mobile Contact top sketch portrait (zero WebGL overhead). */
+.footer-mobile-portrait {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 48svh;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.footer-mobile-portrait__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 6%;
+  opacity: 0.92;
+  -webkit-mask-image: radial-gradient(ellipse 76% 68% at 50% 42%, #000 44%, rgba(0, 0, 0, 0.45) 76%, transparent 100%);
+  mask-image: radial-gradient(ellipse 76% 68% at 50% 42%, #000 44%, rgba(0, 0, 0, 0.45) 76%, transparent 100%);
+}
+
+.footer-mobile-portrait__fade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(9, 9, 11, 0.22) 0%,
+    transparent 14%,
+    transparent 56%,
+    rgba(9, 9, 11, 0.72) 82%,
+    var(--bg-primary) 100%
+  );
+}
+
+/* Handwritten signature (WarpText on desktop, static calligraphy on mobile) */
+.footer-brand {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto 0.9rem;
+  padding: 0 1rem;
+  position: relative;
+  z-index: 2;
+  user-select: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+}
+
+.signature-wrap {
+  width: min(92vw, 980px);
+  height: clamp(120px, 17vw, 200px);
+  margin: 0 auto;
+  position: relative;
+}
+
+.signature-wrap .warp-text {
+  height: 100%;
+  min-height: 0;
+  cursor: pointer;
+}
+
+.signature-wrap .warp-text canvas {
+  filter: drop-shadow(0 0 18px rgba(255, 255, 255, 0.36)) drop-shadow(0 6px 26px rgba(0, 0, 0, 0.6));
+}
+
+.signature {
+  --signature-glow: rgba(255, 255, 255, 0.38);
+  font-family: var(--font-signature);
+  font-size: clamp(3rem, 8.6vw, 7.6rem);
+  line-height: 1;
+  color: #ffffff;
+  text-shadow: 0 0 26px var(--signature-glow), 0 0 72px rgba(255, 255, 255, 0.16);
+  padding: 0 0.1em;
+}
+
+.signature--static {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+/* Footer CTA — matches Hero action pills (About / Works / Get in touch) */
+.footer-contact-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.52rem 1.35rem;
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  font-weight: 600;
+  letter-spacing: normal;
+  white-space: nowrap;
+}
+
+.footer-inner {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  position: relative;
+  z-index: 2;
+}
+
+.footer-text {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.footer-text a {
+  color: rgba(244, 244, 245, 0.82);
+}
+
+.footer-text a:hover {
+  color: var(--accent-pink);
+}

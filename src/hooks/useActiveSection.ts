@@ -32,15 +32,23 @@ export const useActiveSection = (ids: readonly string[], initialId = "hero"): st
     const observer = new IntersectionObserver(resolve, { rootMargin: "-40% 0px -40% 0px", threshold: 0 });
     elements.forEach((el) => observer.observe(el));
 
-    const onScroll = () => resolve();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll, { passive: true });
+    let raf = 0;
+    const scheduleResolve = () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        resolve();
+      });
+    };
+    window.addEventListener("scroll", scheduleResolve, { passive: true });
+    window.addEventListener("resize", scheduleResolve, { passive: true });
     resolve();
 
     return () => {
+      if (raf) cancelAnimationFrame(raf);
       observer.disconnect();
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
+      window.removeEventListener("scroll", scheduleResolve);
+      window.removeEventListener("resize", scheduleResolve);
     };
   }, [ids]);
 

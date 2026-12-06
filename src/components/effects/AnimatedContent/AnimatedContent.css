@@ -1,0 +1,20 @@
+.animated-content {
+  display: block;
+}
+
+.animated-content__inner {
+  will-change: transform, opacity;
+}
+
+.animated-content__inner.is-shown {
+  will-change: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animated-content__inner {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    transition: none !important;
+  }
+}

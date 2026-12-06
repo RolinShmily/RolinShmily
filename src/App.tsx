@@ -1,11 +1,9 @@
 import React, { useEffect, useState, useCallback } from "react";
 import { Navigate, Outlet, Route, Routes, useLocation } from "react-router";
-import { SvgSprite } from "./components/SvgSprite";
-import { Navbar } from "./components/Navbar";
-import { Footer } from "./components/Footer";
-import { ScrollFX } from "./components/ScrollFX";
-import { WeChatPopover } from "./components/WeChatPopover";
-import { useScrollReveal } from "./hooks/useScrollReveal";
+import { SvgSprite } from "./components/common/SvgSprite";
+import { Navbar } from "./components/navigation/Navbar";
+import { Footer } from "./components/sections/Footer";
+import { WeChatPopover } from "./components/navigation/WeChatPopover";
 import { resolveSectionId, scrollToSection } from "./utils/scroll";
 import { HomePage } from "./pages/HomePage";
 
@@ -17,8 +15,6 @@ interface SiteLayoutProps {
 
 const SiteLayout: React.FC<SiteLayoutProps> = ({ onOpenWeChat, wechatAnchor, onCloseWeChat }) => {
   const location = useLocation();
-
-  useScrollReveal(location.pathname);
 
   useEffect(() => {
     onCloseWeChat();
@@ -48,7 +44,6 @@ const SiteLayout: React.FC<SiteLayoutProps> = ({ onOpenWeChat, wechatAnchor, onC
         <Outlet />
       </main>
       <Footer onOpenWeChat={onOpenWeChat} />
-      <ScrollFX />
       <WeChatPopover anchorEl={wechatAnchor} onClose={onCloseWeChat} />
     </>
   );

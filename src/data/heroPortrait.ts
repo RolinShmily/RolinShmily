@@ -1,4 +1,4 @@
-import type { HalftoneRevealProps } from "../components/HalftoneReveal/HalftoneReveal";
+import type { HalftoneRevealProps } from "../components/effects/HalftoneReveal/HalftoneReveal";
 
 export const HERO_PORTRAIT_SRC = "/assets/avatars/avatar-card.webp";
 
@@ -31,6 +31,6 @@ export const HERO_HALFTONE_PROPS: HalftoneRevealProps = {
   softness: 0.62,
   linger: 1.4,
   wander: false,
-  clickBurst: true,
+  clickBurst: false,
   intro: true,
 };

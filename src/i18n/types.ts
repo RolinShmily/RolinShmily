@@ -20,12 +20,9 @@ export interface I18nDictionary {
   nav: {
     home: string;
     about: string;
-    moments: string;
-    gallery: string;
     works: string;
     connect: string;
     blog: string;
-    resume: string;
     source: string;
     menu: string;
     close: string;
@@ -51,17 +48,6 @@ export interface I18nDictionary {
      */
     narrative: string[];
     linkLabels: Record<AboutLinkKey, string>;
-  };
-  moments: {
-    title: string;
-    subtitle: string;
-  };
-  gallery: {
-    title: string;
-    previous: string;
-    next: string;
-    close: string;
-    open: string;
   };
   works: {
     title: string;
