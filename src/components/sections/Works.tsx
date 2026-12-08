@@ -143,8 +143,8 @@ export const Works: React.FC = () => {
                   cardHeight={0.51}
                   gap={34}
                   radius={24}
-                  bend={0.26}
-                  dispersion={0.3}
+                  bend={-0.12}
+                  dispersion={0.28}
                 />
               ) : (
                 <MorphSlider

@@ -77,7 +77,7 @@ interface Instance {
   y1: number;
 }
 
-const TAPS = 10;
+const TAPS = 14;
 const PIXEL_BUDGET = 3.2e6;
 /** Spring stiffness of the focus (enlarge) animation, as in the original. */
 const FOCUS_STIFFNESS = 64;
@@ -153,41 +153,39 @@ uniform sampler2D tScene;
 uniform vec2 uResolution;
 uniform float uDpr;
 uniform vec2 uCenter;
-uniform vec2 uHalf;
-uniform float uAngle;
-uniform float uExponent;
-uniform float uInner;
-uniform float uOuter;
+uniform float uFlatHalf;
 uniform float uFlow;
-uniform float uCurl;
 uniform float uDispersion;
 uniform float uStrength;
+uniform float uTime;
 out vec4 fragColor;
 
 void main() {
   vec2 frag = gl_FragCoord.xy / uDpr;
   vec2 uv = frag / uResolution;
   vec2 rel = frag - vec2(uCenter.x, uResolution.y - uCenter.y);
-  float ca = cos(uAngle);
-  float sa = sin(uAngle);
-  vec2 local = vec2(ca * rel.x + sa * rel.y, -sa * rel.x + ca * rel.y);
-  vec2 k = max(abs(local) / uHalf, vec2(1e-5));
-  float nd = pow(pow(k.x, uExponent) + pow(k.y, uExponent), 1.0 / uExponent);
-  vec2 grad = pow(k, vec2(uExponent - 1.0)) * sign(local) / uHalf * pow(nd, 1.0 - uExponent);
-  float glen = max(length(grad), 1e-6);
-  float edge = (nd - 1.0) / glen;
-  vec2 outward = grad / glen;
-  vec2 normal = vec2(ca * outward.x - sa * outward.y, sa * outward.x + ca * outward.y);
-  vec2 along = vec2(-normal.y, normal.x);
 
-  float t = clamp((edge + uInner) / (uInner + uOuter), 0.0, 1.0);
-  float ramp = t * t * t * (t * (t * 6.0 - 15.0) + 10.0);
-  float slope = 16.0 * t * t * (1.0 - t) * (1.0 - t);
-  float reachX = rel.x / (uResolution.x * 0.5);
-  float side = smoothstep(0.02, 0.32, abs(reachX)) * (uCurl == 0.0 ? sign(reachX) : uCurl);
-  float lift = ramp * side * uFlow * uStrength;
-  vec2 swirl = along * along.y * side * slope * uFlow * uStrength * 0.32;
-  vec2 drift = vec2(0.0, -lift) - swirl;
+  // Keep the centered preview zone completely straight and still; only outside
+  // that display zone do the left and right flanks smoothly S-curve
+  // (top-left <-> bottom-right), gently contract, and float in a slow wave.
+  float halfW = uResolution.x * 0.5;
+  float flankSpan = max(halfW - uFlatHalf, 1.0);
+  float t = clamp((abs(rel.x) - uFlatHalf) / flankSpan, 0.0, 1.0);
+  float sCurve = t * t * t * (t * (t * 6.0 - 15.0) + 10.0);
+  float sSlope = 16.0 * t * t * (1.0 - t) * (1.0 - t);
+  float side = sign(rel.x);
+
+  // Slow left-to-right traveling wave gated by sCurve so the center stays
+  // motionless while both flanks breathe organically around their S-curve.
+  float ripple = sin(uTime * 1.15 - side * t * 2.1) * 0.72 + sin(uTime * 0.65 - side * t * 1.1 + 1.2) * 0.28;
+  float floatWave = ripple * sCurve;
+
+  float lift = (sCurve * side * uFlow + floatWave * abs(uFlow) * 0.28) * uStrength;
+  float pinchY = (rel.y - lift) * sCurve * (0.11 + 0.025 * ripple) * uStrength;
+  // Curved-glass outward stretch along the outer flanks (derivative stays < 1
+  // so pixels elongate smoothly like thick lens edges without folding back).
+  float stretchX = -side * sCurve * flankSpan * (0.2 + 0.025 * ripple) * uStrength;
+  vec2 drift = vec2(stretchX, -lift + pinchY);
   vec2 shifted = uv + drift / uResolution;
 
   vec2 texels = uResolution * uDpr;
@@ -197,28 +195,39 @@ void main() {
   gy *= min(1.0, 3.0 / max(length(gy * texels), 1e-4));
 
   vec4 color = textureGrad(tScene, shifted, gx, gy);
-  vec2 spread = vec2(0.0, side * slope * uFlow * uStrength) / uResolution * uDispersion;
+
+  // Prismatic chromatic stretch decoupled from bend magnitude, following the
+  // outer glass stretch + S-curve refraction tangent (strictly 0 in center).
+  float flowSign = uFlow < 0.0 ? -1.0 : 1.0;
+  vec2 spreadDir = vec2(
+    side * (0.85 * sCurve + 0.25 * sSlope),
+    side * flowSign * (0.48 * sSlope + 0.22 * sCurve) + floatWave * 0.16
+  );
+  vec2 spread = spreadDir * (uDispersion * uStrength) / uResolution;
   float spreadPx = length(spread * texels);
-  if (color.a > 0.002 && spreadPx > 0.25) {
-    vec3 base = color.rgb / color.a;
-    vec3 sumColor = vec3(0.0);
-    vec3 sumWeight = vec3(0.0);
+  if (spreadPx > 0.35) {
+    vec3 sumRgb = vec3(0.0);
+    vec3 sumA = vec3(0.0);
+    vec3 normW = vec3(0.0);
     for (int i = 0; i < ${TAPS}; i++) {
       float s = (float(i) + 0.5) / float(${TAPS});
       vec4 c = textureGrad(tScene, shifted + spread * (s - 0.5), gx, gy);
-      vec3 w = max(1.0 - abs(vec3(s) - vec3(0.15, 0.5, 0.85)) * 2.6, 0.0) * c.a;
-      sumColor += c.rgb * (w / max(c.a, 0.002));
-      sumWeight += w;
+      vec3 w = max(1.0 - abs(vec3(s) - vec3(0.14, 0.5, 0.86)) * 2.5, 0.0);
+      sumRgb += c.rgb * w;
+      sumA += vec3(c.a) * w;
+      normW += w;
     }
-    vec3 split = mix(base, sumColor / max(sumWeight, vec3(1e-4)), clamp(sumWeight * 2.0, 0.0, 1.0));
-    color.rgb = mix(color.rgb, clamp(split, 0.0, 1.0) * color.a, smoothstep(0.25, 1.5, spreadPx));
+    vec3 dispRgb = sumRgb / max(normW, vec3(1e-4));
+    vec3 aCh = sumA / max(normW, vec3(1e-4));
+    float dispA = max(aCh.r, max(aCh.g, aCh.b));
+    color = mix(color, vec4(dispRgb, dispA), smoothstep(0.35, 2.0, spreadPx));
   }
 
-  // Soft edge fade at outer carousel sides so cards emerge gracefully, plus a
-  // gentle top/bottom feather that tightens during focus zoom so the enlarged
-  // preview card keeps crisp unclipped top/bottom edges.
-  float edgeFade = smoothstep(0.0, 0.075, uv.x) * smoothstep(1.0, 0.925, uv.x);
-  float vEdge = mix(0.012, 0.045, uStrength);
+  // Soft edge fade at outer carousel sides so cards emerge gracefully along
+  // the S-contracted flanks, plus a gentle top/bottom feather that tightens
+  // during focus zoom so the enlarged preview card keeps crisp unclipped edges.
+  float edgeFade = smoothstep(0.0, 0.1, uv.x) * smoothstep(1.0, 0.9, uv.x);
+  float vEdge = mix(0.012, 0.04, uStrength);
   float verticalFade = smoothstep(0.0, vEdge, uv.y) * smoothstep(1.0, 1.0 - vEdge, uv.y);
   fragColor = color * (edgeFade * verticalFade);
 }`;
@@ -302,6 +311,7 @@ export const FlexCarousel: React.FC<FlexCarouselProps> = ({
   style,
 }) => {
   const stageRef = useRef<HTMLDivElement | null>(null);
+  const infoRef = useRef<HTMLDivElement | null>(null);
   const itemsRef = useRef(items);
   itemsRef.current = items;
   const progressRef = useRef(progressSource);
@@ -391,6 +401,8 @@ export const FlexCarousel: React.FC<FlexCarouselProps> = ({
     let slots: Slot[] = [];
     let width = 1;
     let height = 1;
+    let infoIdleReserve = 0;
+    let infoFocusReserve = 0;
     let dpr = 1;
     let fboW = 2;
     let fboH = 2;
@@ -415,6 +427,8 @@ export const FlexCarousel: React.FC<FlexCarouselProps> = ({
     let visible = true;
     let alive = true;
     let dirty = true;
+    let fboReady = false;
+    let waveTime = 0;
     let activeIndex = -1;
     let layout: Metrics | null = null;
     let resnap = true;
@@ -657,6 +671,11 @@ export const FlexCarousel: React.FC<FlexCarouselProps> = ({
     const applyResize = () => {
       width = Math.max(1, container.clientWidth);
       height = Math.max(1, container.clientHeight);
+      const infoH = infoRef.current?.offsetHeight ?? 0;
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+      const idleShift = Math.min(4.4 * rem, Math.max(2.6 * rem, window.innerHeight * 0.068));
+      infoIdleReserve = infoH > 0 ? infoH + idleShift : height * 0.34;
+      infoFocusReserve = infoH > 0 ? Math.max(0, infoH - 6) : height * 0.24;
       dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(PIXEL_BUDGET / (width * height)));
       const pw = Math.max(2, Math.round(width * dpr));
       const ph = Math.max(2, Math.round(height * dpr));
@@ -666,6 +685,7 @@ export const FlexCarousel: React.FC<FlexCarouselProps> = ({
       fboH = ph;
       gl.bindTexture(gl.TEXTURE_2D, fboTex);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, fboW, fboH, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      fboReady = false;
       dirty = true;
     };
 
@@ -788,8 +808,10 @@ export const FlexCarousel: React.FC<FlexCarouselProps> = ({
       }
       const focusAmount = clamp01(focus.t);
       const focusEase = easeInOut(focusAmount);
+      const availIdle = Math.max(m.cardH, height - infoIdleReserve);
+      const availFocus = Math.max(m.cardH, height - infoFocusReserve);
       const focusW = focus.index >= 0 && focus.index < n ? m.widths[focus.index] : m.cardH;
-      const focusTargetH = scrollMode ? height * 0.72 : height * 0.84;
+      const focusTargetH = scrollMode ? Math.min(height * 0.72, Math.max(m.cardH, availFocus - 20)) : height * 0.84;
       const focusScale = Math.max(1, Math.min(1.5, focusTargetH / m.cardH, (width * 0.88) / focusW));
       const nextLift = 1 + (focusScale - 1) * focusEase;
       if (Math.abs(nextLift - lift) > 0.0005) {
@@ -797,11 +819,21 @@ export const FlexCarousel: React.FC<FlexCarouselProps> = ({
         container.style.setProperty("--flex-carousel-lift", lift.toFixed(4));
       }
 
-      if (dirty || animating || pointer.dragging) {
+      const ambientFloat = !reducedMotion && Math.abs(bend) > 1e-4 && focusEase < 0.999;
+      if (ambientFloat) waveTime += dt;
+
+      const sceneDirty = dirty || animating || pointer.dragging || !fboReady;
+      const idleSlack = Math.max(0, availIdle - m.cardH);
+      const idleGapBelow = Math.min(idleSlack * 0.38, 84);
+      const idleY = scrollMode ? availIdle - idleGapBelow - m.cardH * 0.5 : height / 2;
+      const focusCenterY = scrollMode ? availFocus * 0.5 : height / 2;
+      const homeY = idleY + (focusCenterY - idleY) * focusEase;
+
+      if (sceneDirty) {
         dirty = false;
         instances = [];
 
-        // Pass 1: draw cards into offscreen FBO
+        // Pass 1: draw cards into offscreen FBO (skipped when only ambient flank wave updates)
         gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
         gl.viewport(0, 0, fboW, fboH);
         gl.clearColor(0, 0, 0, 0);
@@ -819,9 +851,6 @@ export const FlexCarousel: React.FC<FlexCarouselProps> = ({
 
         const shrink = 1 - 0.14 * energy;
         const homeX = width / 2;
-        const idleY = scrollMode ? height * 0.315 : height / 2;
-        const focusCenterY = scrollMode ? height * 0.37 : height / 2;
-        const homeY = idleY + (focusCenterY - idleY) * focusEase;
 
         const draws: { i: number; rel: number; x: number; cw: number; ch: number; alpha: number }[] = [];
         for (let i = 0; i < n; i++) {
@@ -879,8 +908,11 @@ export const FlexCarousel: React.FC<FlexCarouselProps> = ({
         gl.bindFramebuffer(gl.FRAMEBUFFER, null);
         gl.bindTexture(gl.TEXTURE_2D, fboTex);
         gl.generateMipmap(gl.TEXTURE_2D);
+        fboReady = true;
+      }
 
-        // Pass 2: draw optical curved-glass lens refraction to screen
+      if (sceneDirty || ambientFloat) {
+        // Pass 2: draw optical S-curve lens refraction & ambient flank float to screen
         gl.viewport(0, 0, canvas.width, canvas.height);
         gl.clearColor(0, 0, 0, 0);
         gl.clear(gl.COLOR_BUFFER_BIT);
@@ -890,24 +922,18 @@ export const FlexCarousel: React.FC<FlexCarouselProps> = ({
 
         const lu = lensProg.uniforms;
         const narrowFactor = Math.min(1, Math.max(0.26, (width - 260) / 440));
-        const halfW = Math.max(width * (width < 560 ? 0.46 : 0.37), 1);
-        const halfH = Math.max(width * (width < 560 ? 0.62 : 0.56), 1);
-        const inner = Math.max(4, 0.36 * (halfW + halfH) * 0.5);
+        const flatHalf = Math.min(width * 0.42, (m.widths[0] ?? width * 0.4) * 0.5);
         gl.activeTexture(gl.TEXTURE0);
         gl.bindTexture(gl.TEXTURE_2D, fboTex);
         gl.uniform1i(lu.tScene, 0);
         gl.uniform2f(lu.uResolution, width, height);
         gl.uniform1f(lu.uDpr, dpr);
         gl.uniform2f(lu.uCenter, width * 0.5, homeY);
-        gl.uniform2f(lu.uHalf, halfW, halfH);
-        gl.uniform1f(lu.uAngle, (54 * Math.PI) / 180);
-        gl.uniform1f(lu.uExponent, 2.0);
-        gl.uniform1f(lu.uInner, inner);
-        gl.uniform1f(lu.uOuter, inner * 1.6);
-        gl.uniform1f(lu.uFlow, (reducedMotion ? 0 : bend * narrowFactor) * (halfW + halfH) * 0.44);
-        gl.uniform1f(lu.uCurl, 0.0);
-        gl.uniform1f(lu.uDispersion, (reducedMotion ? 0 : dispersion * narrowFactor) * 0.11);
+        gl.uniform1f(lu.uFlatHalf, flatHalf);
+        gl.uniform1f(lu.uFlow, (reducedMotion ? 0 : bend * narrowFactor) * width * 0.34);
+        gl.uniform1f(lu.uDispersion, (reducedMotion ? 0 : dispersion * narrowFactor) * width * 0.056);
         gl.uniform1f(lu.uStrength, 1 - focusEase);
+        gl.uniform1f(lu.uTime, waveTime);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
       }
 
@@ -926,7 +952,7 @@ export const FlexCarousel: React.FC<FlexCarouselProps> = ({
         else container.removeAttribute("data-hover");
       }
 
-      if (visible && (animating || dirty || pointer.down)) {
+      if (visible && !document.hidden && (animating || dirty || pointer.down || ambientFloat)) {
         raf = requestAnimationFrame(frame);
       }
     };
@@ -1337,7 +1363,7 @@ export const FlexCarousel: React.FC<FlexCarouselProps> = ({
       </div>
 
       {current && (
-        <div className="flex-carousel__info" data-focus={focusOpen ? "open" : undefined}>
+        <div ref={infoRef} className="flex-carousel__info" data-focus={focusOpen ? "open" : undefined}>
           <div className="flex-carousel__meta-row">
             <span className="flex-carousel__count">
               <Digits value={active + 1} />
