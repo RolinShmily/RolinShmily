@@ -77,10 +77,6 @@ export const en: I18nDictionary = {
         title: "wsbridge-mcp",
         description: "Single-binary Go MCP bridge with OAuth 2.1, os.Root sandbox & tunnel for AI clients",
       },
-      "md2wechat": {
-        title: "md2wechat",
-        description: "Format Git Markdown posts with 28 WeChat-safe themes & incremental Draft Box sync",
-      },
       "dotfiles": {
         title: "SrP-Dotfiles",
         description: "Cross-platform dotfiles & zero-dependency Python installer with CN mirrors",

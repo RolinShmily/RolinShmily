@@ -58,14 +58,6 @@ export const PROJECTS: ProjectCardData[] = [
     description: "Single-binary Go MCP bridge with OAuth 2.1, os.Root sandbox & tunnel for AI clients",
   },
   {
-    id: "md2wechat",
-    title: "md2wechat",
-    url: "https://github.com/RolinShmily/md2wechat",
-    image: "/assets/works/md2wechat.webp",
-    alt: "md2wechat Markdown to WeChat Official Account draft sync preview",
-    description: "Format Git Markdown posts with 28 WeChat-safe themes & incremental Draft Box sync",
-  },
-  {
     id: "dotfiles",
     title: "SrP-Dotfiles",
     url: "https://github.com/RolinShmily/dotfiles",

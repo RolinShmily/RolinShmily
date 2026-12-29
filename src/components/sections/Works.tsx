@@ -74,7 +74,7 @@ export const Works: React.FC = () => {
     // slider never lands on the real progress.
     const tick = () => {
       const target = readTarget();
-      // Sweep briskly across the full bar when wrapping between 11 ↔ 1.
+      // Sweep briskly across the full bar when wrapping between last ↔ first.
       const factor = Math.abs(target - shown) > 0.35 ? 0.24 : 0.16;
       shown += (target - shown) * factor;
       if (Math.abs(target - shown) < 0.0005) {
